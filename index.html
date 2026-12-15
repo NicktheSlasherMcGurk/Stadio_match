@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stadio Match — Che Calciatore Sei?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          },
+          colors: {
+            ivory: { 50: '#FAF8F3', 100: '#F3EFE6', 200: '#E8E0CF' },
+            stadium: { 900: '#0F1B3D', 800: '#1E3A8A', 700: '#254AA5' },
+            gold: { 200: '#FDE68A', 500: '#F59E0B', 700: '#B45309' },
+            pitch: { 100: '#E2F2EE', 700: '#0F766E', 900: '#1B4332' },
+            cardred: { 100: '#FCECE6', 700: '#B91C1C', 800: '#9A3412' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { --bg-ivory: #FAF8F3; --ink-night: #0F1B3D; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--ink-night);
+      background-color: var(--bg-ivory);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(15, 118, 110, 0.08) 0%, transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(30, 58, 138, 0.06) 0%, transparent 45%);
+      min-height: 100vh;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) { body { padding-bottom: 2rem; } }
+    .font-editorial { font-family: 'Fraunces', Georgia, serif; }
+    .font-marker { font-family: 'Caveat', cursive; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.32s ease-out forwards; }
+    @keyframes sheetIn { from { opacity: 0; transform: translateY(34px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .animate-sheet-in { animation: sheetIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .dual-avatar-track { display: flex; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); width: 200%; }
+    .dual-avatar-slide { width: 50%; flex-shrink: 0; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F3EFE6; }
+    ::-webkit-scrollbar-thumb { background: #D4C8B2; border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-200 selection:text-stadium-900">
+
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-40 bg-ivory-50/92 backdrop-blur-md border-b border-ivory-200">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <span class="w-10 h-10 rounded-2xl bg-stadium-900 text-gold-200 flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition-transform">⚽</span>
+        <div class="leading-tight">
+          <div class="font-editorial font-bold text-base sm:text-lg text-stadium-900 tracking-tight">Stadio Match</div>
+          <div id="hdr-subtitle" class="text-[10px] sm:text-xs font-bold text-pitch-700 tracking-wide uppercase">Che Calciatore Sei?</div>
+        </div>
+      </button>
+
+      <!-- Navigazione Desktop -->
+      <nav class="hidden md:flex items-center gap-1 bg-ivory-100/90 p-1 rounded-2xl border border-ivory-200" id="desktop-nav"></nav>
+
+      <!-- Selettore Lingua Bicolore con Bandierine SVG -->
+      <div id="header-lang-switcher" class="shrink-0"></div>
+    </div>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE -->
+  <main id="app-root" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 min-h-[75vh]"></main>
+
+  <!-- FOOTER -->
+  <footer id="app-footer" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-t border-ivory-200 mt-10 text-center text-xs text-stadium-900/60">     </footer>
+
+  <!-- BOTTOM NAVIGATION BAR (MOBILE) -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-ivory-50/95 backdrop-blur-md border-t border-ivory-200 safe-bottom shadow-[0_-4px_20px_rgba(15,27,61,0.06)]"></nav>
+
+  <!-- MODALE DETTAGLIO CALCIATORE -->
+  <div id="player-modal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-stadium-900/65 backdrop-blur-sm p-0 md:p-6" onclick="closeModalOnBackdrop(event)">
+    <div id="player-modal-sheet" class="animate-sheet-in bg-ivory-50 w-full md:max-w-3xl max-h-[92vh] md:max-h-[88vh] rounded-t-3xl md:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-ivory-200 bg-ivory-100/80 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-gold-500"></span>
+          <span id="modal-hdr-label" class="text-xs font-bold uppercase tracking-wider text-stadium-900/70">Scheda Almanacco</span>
+        </div>
+        <button onclick="closePlayerModal()" class="w-9 h-9 rounded-full bg-ivory-200/80 hover:bg-ivory-200 flex items-center justify-center text-stadium-900 font-bold transition-colors" aria-label="Chiudi">✕</button>
+      </div>
+      <div id="player-modal-content" class="overflow-y-auto p-5 sm:p-7 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BANDIERINE SVG NITIDE & DIZIONARIO I18N (IT / EN)
+    // =========================================================================
+    const FLAG_IT = `<svg viewBox="0 0 24 16" class="w-5 h-3.5 rounded-[2px] shadow-sm shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/></svg>`;
+    const FLAG_EN = `<svg viewBox="0 0 24 16" class="w-5 h-3.5 rounded-[2px] shadow-sm shrink-0" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="16" fill="#012169"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#FFFFFF" stroke-width="3.2"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/><path d="M12 0 V16 M0 8 H24" stroke="#FFFFFF" stroke-width="5"/><path d="M12 0 V16 M0 8 H24" stroke="#C8102E" stroke-width="2.8"/></svg>`;
+
+    const I18N = {
+      it: {
+        subtitle: 'Che Calciatore Sei?',
+        navHome: 'Home', navQuiz: 'Quiz 6D', navPolaroid: 'Polaroid', navAlmanac: 'Almanacco',
+        heroBadge: 'Almanacco Emotivo • 80 Calciatori',
+        heroTitle1: 'Campione, cult o bidone?',
+        heroTitle2: 'Scopri chi sei davvero.',
+        heroDesc: 'Dalle leggende immortali agli eroi da bar sport, fino ai bidoni più geniali della storia. Fai il <strong>Quiz 6D</strong>, esplora gli <strong>80 profili</strong> e stampa la tua <strong>Polaroid da collezione</strong>.',
+        ctaQuiz: '⚡ Inizia il Quiz 6D', ctaPolaroid: '📸 Studio Polaroid', ctaAlmanac: '📖 Sfoglia 80 Profili',
+        featuredTitle: 'In evidenza oggi', featuredSub: 'Leggende, icone cult e bidoni indimenticabili: scorri l\'avatar o apri la scheda.',
+        seeAll: 'Vedi tutti (80) →',
+        feat1T: 'Profilo 6D Completo', feat1D: 'Genio, Grinta, Leadership, Follia, Stile e Cuore: 10 domande per abbinarti sia a un Pallone d\'Oro che a un bidone mitico.',
+        feat2T: 'Ritratto + Giocata YT', feat2D: 'Nelle schede e nell\'Almanacco scorri l\'avatar per passare dal ritratto SVG al momento iconico su YouTube.',
+        feat3T: 'Polaroid da Collezione', feat3D: '4 temi grafici di lusso, doppio ritratto con la tua foto, bollino Match % e firma a pennarello in alta risoluzione.',
+        dims: ['Genio', 'Grinta', 'Leadership', 'Follia', 'Stile', 'Cuore'],
+        cats: { all: 'Tutti', leggenda: '🏆 Leggende', cult: '🎭 Cult & Extra-Campo', bidone: '🤡 Bidoni & Meteore' },
+        catBadge: { leggenda: '🏆 Leggenda', cult: '🎭 Cult', bidone: '🤡 Bidone' },
+        regions: { all: 'Tutti', Italia: 'Italia', Europa: 'Europa', Sudamerica: 'Sudamerica', Mondo: 'Mondo' },
+        almanacTitle: 'Almanacco — 80 Profili', almanacSub: 'Leggende eterne, personaggi cult e meteore leggendarie.',
+        searchPh: '🔍 Cerca per nome, soprannome, ruolo, momento iconico o aneddoto...',
+        profilesCount: 'profili', noResults: 'Nessun calciatore trovato', noResultsSub: 'Prova a cambiare filtri o ricerca.',
+        portraitLbl: 'Ritratto', playLbl: 'Giocata', cardLink: 'Scheda →',
+        quizQ: 'DOMANDA', quizOf: 'DI', back: '← Indietro', restart: 'Ricomincia',
+        matchTitle: '🏆 Il tuo Match #1 • Affinità', repeatQuiz: 'Ripeti il Quiz',
+        compareTitle: 'Confronto 6D: Tu vs', podiumTitle: 'Sul podio con te',
+        watchYt: '▶ Guarda su YouTube ↗', readAnecdotes: '📖 Leggi aneddoti',
+        modalHdr: 'Scheda Almanacco', playBoxTitle: '⚽ Momento Iconico', offPitchTitle: '🔥 Vita Extra-Campo',
+        anecdotesTitle: '📖 3 Aneddoti Autentici', profile6d: 'Profilo 6D', ctaModalPol: '📸 Crea Polaroid con',
+        polTitle: 'Studio Polaroid da Collezione', polSub: 'Solo la tua foto + il ritratto HD del calciatore. 100% elaborata sul tuo dispositivo.',
+        polStep1: '1. Scegli tra gli 80 calciatori', polRandom: '🎲 Sorprendimi', polSearchPh: 'Cerca nome o soprannome...',
+        polStep2: '2. Il tuo nome & Foto', polNamePh: 'Es. Marco, Giulia, Il Mister...',
+        polUpload: '📷 Carica foto', polChange: '📷 Cambia foto', polRemove: 'Rimuovi',
+        polFilter: 'Filtro Foto', polFilters: { natural: 'Naturale', bw: 'B&N Stadio', warm: 'Pellicola Calda' },
+        polZoom: 'Zoom / Inquadratura', polOrient: 'Orientamento', polVert: 'Verticale (4:5)', polHoriz: 'Orizzontale (4:3)',
+        polStep3: '3. Tema da Collezione', polStep4: '4. Verdetto Ironico & Lingua', polCustomPh: 'Oppure scrivi un verdetto personalizzato...',
+        polDownload: '⬇️ Scarica PNG HD', polShare: '📤 Condividi',
+        polEdition: 'EDIZIONE N°', polMatchLbl: 'MATCH', polYourPhoto: 'LA TUA FOTO',
+        footerLine1: '⚽ Stadio Match — Almanacco Emotivo di 80 Calciatori',
+        footerLine2: 'Leggende, cult e bidoni • Polaroid 100% locale sul dispositivo • Nessun dato inviato a server • Un\'idea di Nicola Cavani'
+      },
+      en: {
+        subtitle: 'Which Footballer Are You?',
+        navHome: 'Home', navQuiz: '6D Quiz', navPolaroid: 'Polaroid', navAlmanac: 'Almanac',
+        heroBadge: 'Emotional Almanac • 80 Footballers',
+        heroTitle1: 'Legend, cult hero or flop?',
+        heroTitle2: 'Find your true match.',
+        heroDesc: 'From immortal icons to bar-room cult legends and football\'s greatest flops. Take the <strong>6D Quiz</strong>, explore <strong>80 profiles</strong> and print your <strong>collectible Polaroid</strong>.',
+        ctaQuiz: '⚡ Start 6D Quiz', ctaPolaroid: '📸 Polaroid Studio', ctaAlmanac: '📖 Browse 80 Profiles',
+        featuredTitle: 'Featured today', featuredSub: 'Legends, cult heroes and unforgettable flops: swipe the avatar or open the card.',
+        seeAll: 'View all (80) →',
+        feat1T: 'Complete 6D Profile', feat1D: 'Genius, Grit, Leadership, Madness, Style & Heart: 10 questions that can match you with a Ballon d\'Or or a mythic flop.',
+        feat2T: 'Portrait + YouTube Clip', feat2D: 'Inside Almanac cards and modals, swipe the avatar to switch from the SVG portrait to the iconic YouTube moment.',
+        feat3T: 'Collectible Polaroid', feat3D: '4 luxury print themes, dual portrait with your photo, holographic Match % seal and handwritten marker signature in HD.',
+        dims: ['Genius', 'Grit', 'Leadership', 'Madness', 'Style', 'Heart'],
+        cats: { all: 'All', leggenda: '🏆 Legends', cult: '🎭 Cult & Off-Pitch', bidone: '🤡 Flops & Meteors' },
+        catBadge: { leggenda: '🏆 Legend', cult: '🎭 Cult', bidone: '🤡 Flop' },
+        regions: { all: 'All', Italia: 'Italy', Europa: 'Europe', Sudamerica: 'South America', Mondo: 'World' },
+        almanacTitle: 'Almanac — 80 Profiles', almanacSub: 'Eternal legends, cult characters and mythic flops.',
+        searchPh: '🔍 Search by name, nickname, role, iconic moment or anecdote...',
+        profilesCount: 'profiles', noResults: 'No footballer found', noResultsSub: 'Try changing filters or search query.',
+        portraitLbl: 'Portrait', playLbl: 'Highlight', cardLink: 'Profile →',
+        quizQ: 'QUESTION', quizOf: 'OF', back: '← Back', restart: 'Restart',
+        matchTitle: '🏆 Your #1 Match • Affinity', repeatQuiz: 'Retake Quiz',
+        compareTitle: '6D Comparison: You vs', podiumTitle: 'Also on your podium',
+        watchYt: '▶ Watch on YouTube ↗', readAnecdotes: '📖 Read anecdotes',
+        modalHdr: 'Almanac Profile', playBoxTitle: '⚽ Iconic Moment', offPitchTitle: '🔥 Off-Pitch Life',
+        anecdotesTitle: '📖 3 Authentic Anecdotes', profile6d: '6D Profile', ctaModalPol: '📸 Create Polaroid with',
+        polTitle: 'Collectible Polaroid Studio', polSub: 'Only your photo + the HD footballer portrait. 100% processed locally on your device.',
+        polStep1: '1. Pick from 80 footballers', polRandom: '🎲 Surprise me', polSearchPh: 'Search name or nickname...',
+        polStep2: '2. Your Name & Photo', polNamePh: 'e.g. Alex, Sam, The Gaffer...',
+        polUpload: '📷 Upload photo', polChange: '📷 Change photo', polRemove: 'Remove',
+        polFilter: 'Photo Filter', polFilters: { natural: 'Natural', bw: 'Stadium B&W', warm: 'Warm Film' },
+        polZoom: 'Zoom / Framing', polOrient: 'Orientation', polVert: 'Portrait (4:5)', polHoriz: 'Landscape (4:3)',
+        polStep3: '3. Collectible Theme', polStep4: '4. Witty Verdict & Language', polCustomPh: 'Or type a custom verdict...',
+        polDownload: '⬇️ Download HD PNG', polShare: '📤 Share',
+        polEdition: 'EDITION NO.', polMatchLbl: 'MATCH', polYourPhoto: 'YOUR PHOTO',
+        footerLine1: '⚽ Stadio Match — Emotional Almanac of 80 Footballers',
+        footerLine2: 'Legends, cult heroes & flops • 100% local Polaroid rendering • Zero server uploads.'
+      }
+    };
+
+    const VERDICTS = [
+      { id: 'dribbles', it: 'dribbla la realtà come', en: 'dribbles reality like', emoji: '⚡' },
+      { id: 'rebels',   it: 'si ribella al sistema come', en: 'rebels against rules like', emoji: '🔥' },
+      { id: 'charms',   it: 'incanta lo stadio come', en: 'charms the stadium like', emoji: '✨' },
+      { id: 'commands', it: 'comanda lo spogliatoio come', en: 'commands the dressing room like', emoji: '👑' },
+      { id: 'provokes', it: 'provoca tutti come', en: 'provokes everyone like', emoji: '😈' },
+      { id: 'wild',     it: 'fa festa fino all\'alba come', en: 'parties till dawn like', emoji: '🥂' },
+      { id: 'fakes',    it: 'bluffa sul curriculum come', en: 'bluffs the CV like', emoji: '🃏' },
+      { id: 'sleeps',   it: 'si gode la panchina come', en: 'chills on the bench like', emoji: '🛋️' },
+      { id: 'ego',      it: 'ha l\'autostima cosmica di', en: 'has the cosmic ego of', emoji: '🚀' },
+      { id: 'heart',    it: 'ci mette il cuore di', en: 'plays with the heart of', emoji: '❤️' }
+    ];
+
+    function t(key) { return I18N[state.lang][key]; }
+    function getVerdict(id) { return VERDICTS.find(v => v.id === id) || VERDICTS[0]; }
+
+    // =========================================================================
+    // 2. DATABASE COMPLETO: 80 CALCIATORI (36 LEGGENDE + 44 CULT/BIDONI)
+    // =========================================================================
+    // Helper compatto per costruire ogni oggetto calciatore senza perdere ricchezza
+    function mkP(id, name, nick, nat, reg, cat, yrs, role, vec, quote, pTitle, pDesc, pType, yt, off, anec, av) {
+      return {
+        id, name, nickname: nick, nation: nat, region: reg, category: cat, years: yrs, role,
+        vec, // [Genio, Grinta, Leadership, Follia, Stile, Cuore] (1-10)
+        quote, playTitle: pTitle, playDesc: pDesc, playType: pType,
+        youtubeUrl: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(yt),
+        offPitch: off, anecdotes: anec,
+        av: Object.assign({ skin: '#ECC0A0', hair: 'short', hairCol: '#241B15', beard: 'none', jersey: '#1D4ED8', stripe: '#FFFFFF', collar: '#FFFFFF', acc: 'none' }, av)
+      };
+    }
+
+    const PLAYERS = [
+      // ==================== 36 LEGGENDE ORIGINALI ====================
+      // --- ITALIA (10) ---
+      mkP('baggio','Roberto Baggio','Il Divin Codino','🇮🇹 Italia','Italia','leggenda','1982–2004','Trequartista',[10,7,8,5,10,10],
+        '«I rigori li sbaglia solo chi ha il coraggio di tirarli.»','Aggancio magico su lancio di Pirlo','Controllo irreale di esterno destro in corsa che salta Van der Sar in Juventus–Brescia 2001.','slalom','Roberto Baggio gol Brescia Juventus 2001 Pirlo',
+        'Buddhista riservato, amante della campagna veneta e allergico ai salotti TV.',
+        ['Nel 1990 si rifiutò di tirare un rigore contro la sua ex Fiorentina e baciò una sciarpa viola uscendo dal campo.','Dopo Pasadena \'94 sognò quel rigore per anni, ma quel momento lo rese il calciatore più amato d\'Italia.','Appena smesso di giocare è sparito nei boschi vicentini guidando vecchi fuoristrada infangati.'],
+        { hair:'ponytail', beard:'goatee', jersey:'#1D4ED8', stripe:'#FFFFFF', acc:'ballondor' }),
+
+      mkP('maldini','Paolo Maldini','Il Capitano','🇮🇹 Italia','Italia','leggenda','1985–2009','Difensore',[8,9,10,2,10,10],
+        '«Se devo fare una scivolata, significa che ho già commesso un errore.»','Scivolata perfetta e 5 Champions','Venticinque anni di anticipi puliti, eleganza regale e dominio totale sulla fascia sinistra.','save','Paolo Maldini best tackles elegance Milan',
+        'Bandiera assoluta del Milan, elegante, riservato e rispettato in ogni stadio del mondo.',
+        ['Ha giocato 902 partite ufficiali sempre e solo con la maglia del Milan, vincendo 5 Coppe dei Campioni.','Il Milan ha ritirato la sua maglia numero 3, destinandola eventualmente solo ai suoi figli.','Nel 2017 si è tolto lo sfizio di debuttare nel circuito professionistico di tennis ATP in doppio a Milano.'],
+        { hair:'medium', hairCol:'#2B1F19', beard:'stubble', jersey:'#B91C1C', stripe:'#111827', collar:'#111827', acc:'captain' }),
+
+      mkP('totti','Francesco Totti','Er Pupone','🇮🇹 Italia','Italia','leggenda','1992–2017','Trequartista',[10,8,9,5,9,10],
+        '«Mo je faccio er cucchiaio.»','Il Cucchiaio a Euro 2000','Semifinale Italia–Olanda ai rigori: sussurra a Di Biagio la frase storica e beffa Van der Sar.','panenka','Francesco Totti cucchiaio Olanda Euro 2000',
+        'Re di Roma, autoironico autore di libri di barzellette su se stesso per beneficenza.',
+        ['Rifiutò un assegno in bianco del Real Madrid dei Galácticos pur di non lasciare mai la sua Roma.','Nel derby del 2015 segnò in acrobazia e scattò un selfie sotto la Curva Sud entrato nella storia.','Ha venduto oltre un milione di copie dei suoi libri di barzellette devolvendo tutto all\'UNICEF.'],
+        { hair:'medium', hairCol:'#5C3A21', beard:'stubble', jersey:'#991B1B', stripe:'#F59E0B', collar:'#F59E0B', acc:'captain' }),
+
+      mkP('delpiero','Alessandro Del Piero','Pinturicchio','🇮🇹 Italia','Italia','leggenda','1991–2014','Seconda Punta',[9,7,9,2,10,10],
+        '«Un vero cavaliere non lascia mai una signora.»','Il gol alla Del Piero a Dortmund','Rientro sul destro dal vertice sinistro e parabola perfetta sotto l\'incrocio lontano.','banana','Alessandro Del Piero gol Borussia Dortmund 1995',
+        'Gentiluomo del pallone, grande amico di Noel Gallagher degli Oasis e oggi imprenditore a Los Angeles.',
+        ['Gianni Agnelli lo battezzò Pinturicchio per la grazia rinascimentale delle sue giocate.','Da campione del mondo nel 2006 scelse di scendere in Serie B con la Juve senza esitare.','Appare nel videoclip degli Oasis "Lord Don\'t Slow Me Down" per amicizia con i fratelli Gallagher.'],
+        { hair:'short', beard:'stubble', jersey:'#FFFFFF', stripe:'#111827', collar:'#111827', acc:'captain' }),
+
+      mkP('buffon','Gianluigi Buffon','SuperGigi','🇮🇹 Italia','Italia','leggenda','1995–2023','Portiere',[8,9,10,6,8,10],
+        '«Un portiere deve essere un po\' matto, altrimenti farebbe un altro mestiere.»','La parata su Zidane a Berlino 2006','Nei supplementari della finale Mondiale vola all\'indietro e toglie dall\'incrocio il colpo di testa di Zizou.','save','Gianluigi Buffon parata Zidane Berlino 2006',
+        'Leader emotivo e guascone, capace di urlare per 90 minuti e abbracciare tutti al fischio finale.',
+        ['Passò la notte prima della finale di Berlino 2006 a giocare alla PlayStation fino all\'alba.','A 16 anni andava in trasferta in curva con gli ultras della Carrarese a cantare e sventolare bandiere.','Ha giocato ai massimi livelli per 28 anni, attraversando tre generazioni di attaccanti.'],
+        { hair:'short', beard:'stubble', jersey:'#111827', stripe:'#F59E0B', collar:'#F59E0B', acc:'gloves' }),
+
+      mkP('pirlo','Andrea Pirlo','Il Maestro','🇮🇹 Italia','Italia','leggenda','1995–2017','Regista',[10,6,8,4,10,8],
+        '«Il 9 luglio 2006 ho dormito e giocato alla PlayStation. La sera ho vinto il Mondiale.»','Il cucchiaio glaciale a Joe Hart','Ai quarti di Euro 2012 gela l\'Inghilterra con un cucchiaio lento che ribalta l\'inerzia dei rigori.','panenka','Andrea Pirlo cucchiaio Inghilterra Euro 2012',
+        'Imperturbabile come un monaco zen, produttore di vino in Franciacorta e re degli scherzi silenziosi.',
+        ['A Milanello rubò il telefono a Gattuso e mandò un SMS a Galliani per fargli uno scherzo leggendario.','Produce migliaia di bottiglie di vino l\'anno nella sua azienda agricola di famiglia nel bresciano.','Calciava le punizioni "maledette" senza rotazione ispirandosi ai video di Juninho Pernambucano.'],
+        { hair:'long', hairCol:'#3B281E', beard:'full', jersey:'#111827', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'wine' }),
+
+      mkP('baresi','Franco Baresi','Kaiser Franz di Travagliato','🇮🇹 Italia','Italia','leggenda','1977–1997','Libero',[8,10,10,2,9,10],
+        '«In campo parlo poco, ma alzo il braccio per il fuorigioco e tutti si muovono.»','Finale Mondiale 1994 dopo 25 giorni dal menisco','Operato al ginocchio durante il torneo, rientra in finale contro il Brasile e gioca una partita eroica.','save','Franco Baresi final 1994 Brazil Italy highlights',
+        'Pochissime parole, autorità magnetica e fedeltà assoluta alla maglia numero 6 del Milan.',
+        ['Da ragazzo l\'Inter lo scartò al provino giudicandolo troppo gracile; il Milan lo prese subito.','Rimase al Milan anche nei due anni in Serie B negli anni \'80 diventando il capitano immortale.','La sua maglia numero 6 è stata la prima ritirata nella storia del calcio italiano.'],
+        { hair:'short', hairCol:'#241B15', beard:'none', jersey:'#B91C1C', stripe:'#111827', collar:'#111827', acc:'captain' }),
+
+      mkP('meazza','Giuseppe Meazza','Il Balilla','🇮🇹 Italia','Italia','leggenda','1927–1947','Mezzala / Punta',[10,7,9,7,10,9],
+        '«Il calcio è un ballo di tango con il pallone.»','Rigore segnato tenendosi i pantaloncini','Semifinale Mondiale 1938 contro il Brasile: gli si rompe l\'elastico, regge i calzoncini con una mano e segna.','strike','Giuseppe Meazza storia gol Inter Italia',
+        'Prima vera rockstar del calcio italiano anni \'30: amava le auto sportive, il tango e la vita notturna milanese.',
+        ['Arrivava spesso allo stadio pochi minuti prima del fischio d\'inizio dopo notti brave, ma segnava triplette.','Lo stadio di San Siro a Milano porta ufficialmente il suo nome in onore della sua leggenda.','Dribblava i portieri "a invito" aspettando che si tuffassero per depositare in porta camminando.'],
+        { hair:'classic', hairCol:'#1C1613', beard:'none', jersey:'#1D4ED8', stripe:'#111827', collar:'#FFFFFF', acc:'crown' }),
+
+      mkP('riva','Gigi Riva','Rombo di Tuono','🇮🇹 Italia','Italia','leggenda','1962–1976','Centravanti',[9,10,9,4,8,10],
+        '«Non sono un simbolo, sono solo uno che ha mantenuto la parola data.»','Rovesciata leggendaria a Vicenza 1970','Nell\'anno dello storico scudetto del Cagliari, stoppa di petto e scarica una rovesciata di sinistro devastante.','bicycle','Gigi Riva rovesciata Vicenza Cagliari 1970',
+        'Schivo, fiero, sardo d\'adozione per tutta la vita e grande amico di Fabrizio De André.',
+        ['Rifiutò offerte record di Juventus, Inter e Milan pur di non tradire mai Cagliari e la Sardegna.','Con De André restò ore a fumare e bere whisky in silenzio prima di scambiarsi una chitarra e la maglia 11.','Un suo tiro durante un riscaldamento ruppe il braccio a uno spettatore seduto dietro la porta.'],
+        { hair:'classic', hairCol:'#1C1613', beard:'none', jersey:'#FFFFFF', stripe:'#991B1B', collar:'#1D4ED8', acc:'cigar' }),
+
+      mkP('mazzola','Valentino Mazzola','Il Capitano del Grande Torino','🇮🇹 Italia','Italia','leggenda','1938–1949','Mezzala',[10,10,10,3,9,10],
+        '«Quando si rimbocca le maniche, il Torino segna.»','Il rito delle maniche rimboccate','Quando la partita si metteva male, arrotolava le maniche della maglia granata scatenando il mitico quarto d\'ora del Toro.','strike','Valentino Mazzola Grande Torino storia',
+        'Operaio all\'Alfa Romeo prima di diventare il simbolo assoluto dell\'Italia che rinasceva nel dopoguerra.',
+        ['Il suo gesto di rimboccarsi le maniche era il segnale per lo squillo di tromba del tifoso Bolmida al Filadelfia.','Giocava in ogni zona del campo: difensore, regista e capocannoniere nella stessa partita.','Scomparso nella tragedia di Superga del 1949, resta il mito eterno del calcio italiano.'],
+        { hair:'classic', hairCol:'#2B1F19', beard:'none', jersey:'#7F1D1D', stripe:'#7F1D1D', collar:'#FFFFFF', acc:'captain' }),
+
+      // --- EUROPA (12) ---
+      mkP('cruyff','Johan Cruyff','Il Profeta del Gol','🇳🇱 Paesi Bassi','Europa','leggenda','1964–1984','Regista Totale',[10,7,10,6,10,8],
+        '«Giocare semplice è la cosa più difficile che ci sia.»','La Cruyff Turn ai Mondiali 1974','Finge il cross e fa passare la palla dietro la gamba d\'appoggio lasciando di sasso il difensore svedese.','slalom','Johan Cruyff Turn Sweden 1974',
+        'Intellettuale rivoluzionario, fumatore incallito negli intervalli e creatore del Calcio Totale.',
+        ['Ai Mondiali \'74, legato a Puma, giocò con una maglia olandese modificata con due sole strisce invece di tre.','Scelse il numero 14 per caso nel 1970 e lo rese l\'icona dei ribelli del calcio.','Dopo un intervento al cuore smise di fumare e girò uno spot palleggiando con un pacchetto di sigarette.'],
+        { skin:'#F4CCB0', hair:'medium', hairCol:'#5A412C', jersey:'#EA580C', stripe:'#111827', collar:'#111827', acc:'cigar' }),
+
+      mkP('zidane','Zinedine Zidane','Zizou','🇫🇷 Francia','Europa','leggenda','1989–2006','Trequartista',[10,8,9,6,10,9],
+        '«Piangevo perché non avevo le scarpe, poi incontrai chi non aveva i piedi.»','Sinistro al volo in finale Champions 2002','Cross altissimo di Roberto Carlos: Zizou si coordina in equilibrio perfetto e fulmina il Leverkusen.','strike','Zinedine Zidane volley goal Bayer Leverkusen 2002',
+        'Riservato e gentilissimo fuori dal campo, ma con un vulcano d\'orgoglio pronto a esplodere.',
+        ['Chiuse la carriera nella finale 2006 con la testata a Materazzi, sfilando accanto alla Coppa da espulso.','Nella stessa finale aveva segnato il rigore dell\'1-0 con un cucchiaio che colpì la traversa.','Cresciuto a La Castellane a Marsiglia, torna ancora oggi nei campetti del quartiere senza telecamere.'],
+        { hair:'bald', beard:'stubble', jersey:'#FFFFFF', stripe:'#1E3A8A', collar:'#1E3A8A', acc:'ballondor' }),
+
+      mkP('cr7','Cristiano Ronaldo','CR7','🇵🇹 Portogallo','Europa','leggenda','2002–oggi','Attaccante',[9,10,9,4,10,9],
+        '«Il talento senza il lavoro duro non è nulla.»','Rovesciata a 2,38m contro la Juve','Stacco sovrumano a Torino che gli vale la standing ovation di tutto lo Stadium avversario.','bicycle','Cristiano Ronaldo bicycle kick Juventus 2018',
+        'Etica del lavoro disumana, sonno polifasico, dieta scientifica e impero globale.',
+        ['Evra raccontò che a pranzo da lui c\'erano solo pollo scondito e acqua, seguiti subito da palleggi in giardino.','A Euro 2020 spostò due bottiglie di Coca-Cola in conferenza dicendo «Agua!», facendo oscillare la borsa.','Dorme cinque micro-cicli da 90 minuti al giorno studiati con uno scienziato del sonno.'],
+        { skin:'#E6B28D', hair:'spiky', hairCol:'#1C1613', jersey:'#B91C1C', stripe:'#15803D', collar:'#15803D', acc:'ballondor' }),
+
+      mkP('best','George Best','Il Quinto Beatle','🇬🇧 Irlanda del Nord','Europa','leggenda','1963–1984','Ala / Genio',[10,6,7,10,10,7],
+        '«Ho speso i soldi in donne, alcol e auto. Il resto l\'ho sperperato.»','Dribbling e gol a Wembley 1968','Nei supplementari della finale Coppa Campioni manda al bar il portiere del Benfica con una finta celestiale.','slalom','George Best goal Benfica 1968 Wembley',
+        'Prima popstar del calcio: boutique di moda, Miss Mondo, aforismi immortali e notti infinite.',
+        ['Un cameriere lo trovò in suite tra banconote, champagne e Miss Mondo chiedendogli «Dove ha cominciato ad andare tutto storto?».','Aprì due boutique di abbigliamento a Manchester diventando icona pop degli anni \'60.','Arrivava tardi agli allenamenti per poi umiliare l\'intera difesa avversaria senza quasi sudare.'],
+        { skin:'#F5CFB6', hair:'beatle', hairCol:'#2B1F19', jersey:'#DC2626', stripe:'#DC2626', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('beckenbauer','Franz Beckenbauer','Der Kaiser','🇩🇪 Germania','Europa','leggenda','1964–1983','Libero',[9,8,10,3,10,9],
+        '«Non è il più forte che vince, ma chi vince è il più forte.»','Italia–Germania 1970 col braccio fasciato','Si lussa la spalla ma resta in campo per tutti i supplementari col braccio legato al petto.','slalom','Franz Beckenbauer 1970 Italy Germany arm',
+        'Imperatore del calcio mondiale, ospite fisso allo Studio 54 di New York e persino cantante pop.',
+        ['Nel 1966 incise un 45 giri pop in Germania che vendette centinaia di migliaia di copie.','Ai NY Cosmos frequentava Andy Warhol e Mick Jagger nelle notti di Manhattan.','Dopo aver vinto il Mondiale 1990 da CT passeggiò da solo, mani in tasca, sul prato dell\'Olimpico.'],
+        { skin:'#F4CCB0', hair:'classic', hairCol:'#3B281E', jersey:'#FFFFFF', stripe:'#111827', collar:'#111827', acc:'crown' }),
+
+      mkP('platini','Michel Platini','Le Roi','🇫🇷 Francia','Europa','leggenda','1972–1987','Trequartista',[10,6,9,5,10,8],
+        '«Gioco a calcio con la testa, i piedi sono solo uno strumento.»','Gol annullato e posa sdraiata a Tokyo 1985','Dopo una perla annullata in Coppa Intercontinentale si sdraia sull\'erba appoggiando la testa sulla mano.','banana','Michel Platini Tokyo 1985 goal lying down',
+        'Ironia tagliente, tre Palloni d\'Oro consecutivi e un carisma da sovrano del centrocampo.',
+        ['La foto di lui sdraiato sul prato di Tokyo a protestare col sorriso è una delle più celebri della storia.','Si ritirò a soli 32 anni nel 1987 dicendo di non voler mai invecchiare in campo.','Con l\'Avvocato Agnelli aveva un rapporto di battute fulminanti e telefonate all\'alba.'],
+        { skin:'#F2C9AC', hair:'curls', hairCol:'#3B281E', jersey:'#1D4ED8', stripe:'#FFFFFF', collar:'#DC2626', acc:'ballondor' }),
+
+      mkP('vanbasten','Marco van Basten','Il Cigno di Utrecht','🇳🇱 Paesi Bassi','Europa','leggenda','1981–1995','Centravanti',[10,7,8,3,10,8],
+        '«Se riprovassi quel tiro mille volte, non ci riuscirei mai più.»','Tiro al volo impossibile a Euro \'88','Cross di Mühren sul vertice destro: colpisce al volo da angolo impossibile scavalcando Dasaev.','strike','Marco van Basten goal USSR Euro 1988',
+        'Perfezionista elegante, fermato troppo presto dalle caviglie dopo tre Palloni d\'Oro.',
+        ['Nel 1995 salutò il calcio facendo il giro di San Siro in giacca di camoscio mentre lo stadio intero piangeva.','Con Arrigo Sacchi aveva accesi dibattiti filosofici tra libertà creativa e rigore tattico.','Vinse tre Palloni d\'Oro prima dei 28 anni, quando la sua carriera di fatto si interruppe.'],
+        { skin:'#F4CCB0', hair:'classic', hairCol:'#4A3423', jersey:'#EA580C', stripe:'#EA580C', collar:'#111827', acc:'ballondor' }),
+
+      mkP('ibrahimovic','Zlatan Ibrahimović','Ibracadabra','🇸🇪 Svezia','Europa','leggenda','1999–2023','Centravanti',[9,9,10,9,10,8],
+        '«I leoni non si paragonano agli esseri umani.»','Rovesciata da 30 metri all\'Inghilterra','Nel 2012 si coordina spalle alla porta fuori area e inventa una rovesciata marziale impossibile.','bicycle','Zlatan Ibrahimovic bicycle kick England 2012',
+        'Ego monumentale trasformato in arte, cintura nera di taekwondo e mattatore a Sanremo.',
+        ['A 19 anni rifiutò un provino all\'Arsenal dicendo a Wenger: «Zlatan non fa provini».','Bloccato nel traffico verso Sanremo 2021, si fece accompagnare all\'Ariston da un motociclista sconosciuto.','Alla domanda su cosa avesse regalato alla moglie per il compleanno rispose: «Niente, ha già Zlatan».'],
+        { hair:'topknot', beard:'goatee', jersey:'#FACC15', stripe:'#1D4ED8', collar:'#1D4ED8', acc:'crown' }),
+
+      mkP('cantona','Eric Cantona','King Eric','🇫🇷 Francia','Europa','leggenda','1983–1997','Attaccante',[9,9,10,10,10,8],
+        '«Quando i gabbiani seguono il peschereccio, pensano che vengano gettate sardine.»','Pallonetto al Sunderland col colletto su','Segna un pallonetto perfetto e resta fermo a ruotare lentamente ricevendo l\'inchino di Old Trafford.','panenka','Eric Cantona goal Sunderland 1996 celebration',
+        'Filosofo, attore di cinema, pittore e ribelle assoluto con il colletto della maglia alzato.',
+        ['Dopo il celebre calcio volante a un tifoso nel 1995 pronunciò la frase sui gabbiani e lasciò la sala.','Si ritirò a sorpresa a 30 anni nel pieno della gloria dicendo di aver perso la passione.','Ha recitato da protagonista nel film "Il mio amico Eric" di Ken Loach.'],
+        { hair:'short', beard:'stubble', jersey:'#B91C1C', stripe:'#111827', collar:'#FFFFFF', acc:'crown' }),
+
+      mkP('iniesta','Andrés Iniesta','Don Andrés','🇪🇸 Spagna','Europa','leggenda','2002–2024','Centrocampista',[10,7,8,1,10,10],
+        '«Non serve correre forte se il pallone arriva prima del difensore.»','Il gol decisivo in finale Mondiale 2010','Al 116° minuto a Johannesburg scarica il destro della storia e dedica il gol all\'amico Dani Jarque.','strike','Andres Iniesta goal World Cup Final 2010',
+        'Uomo di rara umiltà, produttore di vino a Fuentealbilla e applaudito in ogni stadio spagnolo.',
+        ['Dopo il gol Mondiale mostrò la maglia "Dani Jarque sempre con noi", commuovendo il pianeta intero.','Non ha mai ricevuto un cartellino rosso in tutta la sua lunghissima carriera professionistica.','Ha raccontato con coraggio la sua lotta contro la depressione per aiutare altri atleti.'],
+        { skin:'#F6D5BE', hair:'short', hairCol:'#3B281E', jersey:'#DC2626', stripe:'#FACC15', collar:'#1E3A8A', acc:'boot' }),
+
+      mkP('yashin','Lev Yashin','Il Ragno Nero','🇷🇺 URSS','Europa','leggenda','1950–1970','Portiere',[9,9,10,4,9,10],
+        '«La gioia di vedere Gagarin nello spazio è superata solo dal parare un rigore.»','Oltre 150 rigori parati in carriera','In divisa completamente nera, reinventò il ruolo del portiere uscendo dall\'area a guidare la difesa.','save','Lev Yashin Black Spider saves documentary',
+        'Unico portiere a vincere il Pallone d\'Oro, fumatore prima delle partite per calmare i nervi.',
+        ['Aveva un rito scaramantico fisso: una sigaretta per i nervi e un bicchierino di vodka per scaldare i muscoli.','Indossava sempre una divisa nera (in realtà blu scurissimo) che gli valse il mito di Ragno Nero.','Nel 1963 vinse il Pallone d\'Oro, impresa mai più riuscita a nessun altro portiere.'],
+        { skin:'#F3CCB0', hair:'classic', hairCol:'#241B15', jersey:'#111827', stripe:'#111827', collar:'#FFFFFF', acc:'gloves' }),
+
+      mkP('puskas','Ferenc Puskás','Il Maggiore Galoppante','🇭🇺 Ungheria','Europa','leggenda','1943–1966','Attaccante',[10,8,9,5,9,9],
+        '«Guardate quel piccoletto grassottello... ci ha distrutto.»','Il "drag-back" a Wembley 1953','Trascina la palla indietro con la suola lasciando sul posto Billy Wright nel leggendario 6-3 all\'Inghilterra.','strike','Ferenc Puskas drag back goal England 1953',
+        'Fisico tarchiato ma sinistro divino, simbolo della Grande Ungheria e del Real Madrid.',
+        ['Prima di Inghilterra–Ungheria 1953 un difensore inglese lo derise per la pancia; Puskás segnò una doppietta.','La FIFA ha intitolato al suo nome il premio annuale per il gol più bello del mondo.','Arrivò al Real Madrid a 31 anni sovrappeso e segnò 242 gol in 262 partite.'],
+        { skin:'#F2C9AC', hair:'classic', hairCol:'#3B281E', jersey:'#991B1B', stripe:'#FFFFFF', collar:'#15803D', acc:'boot' }),
+
+      // --- SUDAMERICA (10) ---
+      mkP('maradona','Diego Armando Maradona','El Pibe de Oro','🇦🇷 Argentina','Sudamerica','leggenda','1976–1997','Dio del Calcio',[10,9,10,10,10,10],
+        '«La pelota no se mancha.»','Il Gol del Secolo 1986','Parte dalla propria metà campo e scarta cinque inglesi più il portiere in 10 secondi di estasi pura.','slalom','Diego Maradona Gol del Secolo Inghilterra 1986',
+        'Eroe popolare, ribelle contro i potenti, venerato come un santo a Napoli e Buenos Aires.',
+        ['Sfida la FIFA nel 1985 per giocare nel fango ad Acerra pur di pagare l\'operazione a un bimbo malato.','Nel 1989 si riscaldò a Monaco palleggiando con gli scarpini slacciati al ritmo di "Live Is Life".','Portò due scudetti storici al Napoli ribaltando le gerarchie del calcio italiano.'],
+        { skin:'#E5B28D', hair:'curls', hairCol:'#141414', beard:'stubble', jersey:'#38BDF8', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'captain' }),
+
+      mkP('pele','Pelé','O Rei','🇧🇷 Brasile','Sudamerica','leggenda','1956–1977','Attaccante',[10,8,10,3,10,10],
+        '«Il successo non è un caso, è amore per ciò che fai.»','Sombrero e tiro al volo a 17 anni','In finale Mondiale 1958 contro la Svezia scavalca il difensore in area e fulmina il portiere al volo.','sombrero','Pele goal Sweden 1958 World Cup Final',
+        'Unico a vincere tre Mondiali, suonava la chitarra, recitò con Stallone e fermò una guerra civile.',
+        ['Nel 1969 le fazioni della guerra civile in Nigeria proclamarono una tregua di 48 ore per vederlo giocare.','In "Fuga per la vittoria" girò la celebre rovesciata al primo ciak stupendo Sylvester Stallone.','Dedicò il suo millesimo gol al Maracanã ai bambini poveri del Brasile.'],
+        { skin:'#6D442E', hair:'short', hairCol:'#141414', jersey:'#FACC15', stripe:'#15803D', collar:'#15803D', acc:'crown' }),
+
+      mkP('messi','Lionel Messi','La Pulga','🇦🇷 Argentina','Sudamerica','leggenda','2004–oggi','Attaccante',[10,8,9,2,10,10],
+        '«Qué mirás, bobo? Andá pa\' allá!»','Slalom da centrocampo col Getafe','A 19 anni replica fotogramma per fotogramma il Gol del Secolo di Maradona.','slalom','Lionel Messi goal Getafe 2007',
+        'Riservato, legatissimo alla famiglia e al suo mate, ma feroce agonista da 8 Palloni d\'Oro.',
+        ['Il suo primo contratto con il Barcellona nel 2000 fu firmato su un tovagliolo di carta.','Ai Mondiali 2022 esplose in diretta TV con «Qué mirás, bobo?», diventato tormentone globale.','Da bambino si faceva da solo le iniezioni per la crescita pur di realizzare il sogno di giocare.'],
+        { hair:'short', hairCol:'#3B281E', beard:'full', jersey:'#38BDF8', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'ballondor' }),
+
+      mkP('ronaldinho','Ronaldinho','O Bruxo','🇧🇷 Brasile','Sudamerica','leggenda','1998–2015','Trequartista',[10,5,7,9,10,9],
+        '«Gioco per far divertire anche l\'avversario insieme a me.»','Gol di punta da fermo allo Stamford Bridge','Accenna due passi di samba sul posto e lascia partire un tiro di punta che gela Petr Čech.','elastico','Ronaldinho goal Chelsea Stamford Bridge 2005',
+        'Il sorriso più contagioso dello sport, samba, notti fino all\'alba e gioia incontenibile.',
+        ['Al Flamengo fece inserire la "clausola night club" per avere due serate libere a settimana.','Nel 2005 il pubblico del Real Madrid si alzò in piedi ad applaudirlo al Bernabéu.','In un torneo in carcere in Paraguay nel 2020 vinse segnando 5 gol e portandosi a casa un maialino di 16 kg.'],
+        { skin:'#9E6846', hair:'dreads', hairCol:'#141414', jersey:'#FACC15', stripe:'#15803D', collar:'#15803D', acc:'guitar' }),
+
+      mkP('ronaldo9','Ronaldo il Fenomeno','O Fenômeno','🇧🇷 Brasile','Sudamerica','leggenda','1993–2011','Centravanti',[10,7,8,7,10,9],
+        '«Presidente, con la moglie di Figo resterei a casa anch\'io!»','Slalom supersonico col Compostela','Parte da centrocampo resistendo a calci e trattenute, dribbla quattro uomini e segna.','slalom','Ronaldo Fenomeno goal Compostela 1996',
+        'Velocità irreale, feste leggendarie a Madrid e capacità sovrumana di rialzarsi dagli infortuni.',
+        ['Nel 2002 si fece il taglio a triangolo sulla fronte solo per distrarre i media dal suo infortunio.','Rispose con una battuta epica a Florentino Pérez che gli chiedeva perché uscisse la sera.','Tornò da due rotture del tendine rotuleo per vincere il Mondiale 2002 da capocannoniere.'],
+        { skin:'#B57B54', hair:'triangle2002', hairCol:'#141414', jersey:'#FACC15', stripe:'#15803D', collar:'#15803D', acc:'ballondor' }),
+
+      mkP('garrincha','Garrincha','Alegria do Povo','🇧🇷 Brasile','Sudamerica','leggenda','1953–1972','Ala Destra',[10,6,6,10,9,10],
+        '«A cosa serve segnare se non ho dribblato il terzino due volte?»','Doppio dribbling ipnotico al Mondiale \'62','Con Pelé infortunato trascina da solo il Brasile al titolo con la sua finta sempre verso destra.','elastico','Garrincha dribbles 1962 World Cup',
+        'Innocente e istintivo, amava gli uccellini del suo villaggio e giocava solo per pura allegria.',
+        ['Aveva una gamba più corta di 6 cm e storta: proprio quel difetto rendeva illeggibili le sue finte.','A volte si fermava sulla linea di porta aspettando il difensore solo per dribblarlo di nuovo.','Dopo aver vinto la finale del 1958 chiese ingenuamente quando si sarebbe giocato il ritorno.'],
+        { skin:'#C68B63', hair:'short', hairCol:'#141414', jersey:'#FACC15', stripe:'#15803D', collar:'#15803D', acc:'boot' }),
+
+      mkP('distefano','Alfredo Di Stéfano','La Saeta Rubia','🇦🇷 Argentina','Sudamerica','leggenda','1945–1966','Attaccante Totale',[10,10,10,4,9,9],
+        '«Nessun giocatore è bravo quanto tutti insieme.»','5 Coppe dei Campioni consecutive','Segnò in tutte e cinque le finali consecutive vinte dal Real Madrid tra il 1956 e il 1960.','strike','Alfredo Di Stefano Real Madrid goals',
+        'Il primo giocatore totale della storia, capace di difendere, impostare e segnare nella stessa azione.',
+        ['Nel 1963 fu rapito a Caracas da guerriglieri per 3 giorni: lo trattarono con rispetto e giocarono a domino con lui.','Ha vestito le maglie di tre nazionali diverse: Argentina, Colombia e Spagna.','Nel 1989 ricevette il Super Pallone d\'Oro, unico premio di questo tipo mai assegnato.'],
+        { skin:'#F2C9AC', hair:'bald', hairCol:'#C8A165', jersey:'#FFFFFF', stripe:'#FFFFFF', collar:'#F59E0B', acc:'ballondor' }),
+
+      mkP('romario','Romário','O Baixinho','🇧🇷 Brasile','Sudamerica','leggenda','1985–2009','Centravanti',[10,6,7,9,9,7],
+        '«Quando sono nato il dito di Dio ha indicato me.»','La Cola de Vaca su Alkorta','Piroetta fulminea spalle alla porta nel Clásico del 1994 che lascia il difensore di sasso.','slalom','Romario Cola de Vaca Real Madrid 1994',
+        'Allergico agli allenamenti mattutini, re del footvolley a Rio e oggi Senatore in Brasile.',
+        ['Chiese a Cruyff due giorni per il Carnevale di Rio: fece doppietta in 20 minuti e chiese subito il cambio per l\'aereo.','Odiava svegliarsi presto sostenendo che «la notte mi ispira i gol».','Dopo il ritiro è stato eletto Senatore della Repubblica del Brasile.'],
+        { skin:'#9E6846', hair:'short', hairCol:'#141414', jersey:'#FACC15', stripe:'#15803D', collar:'#15803D', acc:'shades' }),
+
+      mkP('batistuta','Gabriel Batistuta','Batigol','🇦🇷 Argentina','Sudamerica','leggenda','1988–2005','Centravanti',[8,10,9,4,9,10],
+        '«Non mi piaceva il calcio da ragazzo, lo facevo come un lavoro... ma dando l\'anima.»','Siluro sotto l\'incrocio all\'Arsenal','Nel 1999 a Wembley scarica un destro terrificante da posizione defilata sotto la traversa.','strike','Gabriel Batistuta goal Arsenal Wembley 1999',
+        'Amava la campagna argentina, il polo e i cavalli; a Firenze gli dedicarono una statua.',
+        ['Restò alla Fiorentina anche in Serie B nel 1993, conquistando l\'amore eterno della città.','Quando segnò alla Fiorentina con la maglia della Roma scoppiò in lacrime senza esultare.','Con i suoi tiri violentissimi sfondava letteralmente le reti, celebrando con la mitraglia.'],
+        { hair:'long', hairCol:'#4A3423', beard:'stubble', jersey:'#6D28D9', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'boot' }),
+
+      mkP('socrates','Sócrates','O Doutor','🇧🇷 Brasile','Sudamerica','leggenda','1974–1989','Centrocampista',[10,6,10,7,10,10],
+        '«La bellezza viene prima della vittoria.»','Tacco geniale e siluro all\'URSS \'82','Eleganza statuaria, fascia in testa e colpi di tacco continui nel Brasile più bello di sempre.','strike','Socrates goal USSR 1982 World Cup',
+        'Medico laureato, fumatore, filosofo e leader della Democrazia Corintiana contro la dittatura.',
+        ['Al Corinthians ogni decisione veniva votata democraticamente da giocatori e magazzinieri.','Alla Fiorentina disse: «Sono venuto in Italia per leggere Gramsci in lingua originale».','Aveva sognato di morire di domenica mentre il Corinthians vinceva il titolo: accadde davvero nel 2011.'],
+        { skin:'#C68B63', hair:'headband', hairCol:'#141414', beard:'full', jersey:'#FACC15', stripe:'#15803D', collar:'#15803D', acc:'cigar' }),
+
+      // --- MONDO (4) ---
+      mkP('weah','George Weah','King George','🇱🇷 Liberia','Mondo','leggenda','1985–2003','Centravanti',[9,9,10,3,9,10],
+        '«Il calcio mi ha dato tutto, e l\'ho restituito al mio popolo.»','Coast-to-coast di 90 metri al Verona','Raccoglie palla nella propria area, corre per tutto il campo saltando sei avversari e segna.','slalom','George Weah goal Verona 1996 Milan',
+        'Unico Pallone d\'Oro africano della storia e poi eletto Presidente della Repubblica di Liberia.',
+        ['Pagò di tasca propria divise e voli alla nazionale liberiana durante la guerra civile.','Nel 1995 dedicò il suo Pallone d\'Oro al suo mentore Arsène Wenger.','Nel 2018 è diventato il 25° Presidente della Liberia.'],
+        { skin:'#5C3824', hair:'short', hairCol:'#141414', beard:'mustache', jersey:'#B91C1C', stripe:'#111827', collar:'#111827', acc:'ballondor' }),
+
+      mkP('drogba','Didier Drogba','Le Roi','🇨🇮 Costa d\'Avorio','Mondo','leggenda','1998–2018','Centravanti',[8,10,10,4,8,10],
+        '«Vi preghiamo in ginocchio: deponete le armi.»','Incornata all\'88° a Monaco 2012','Vola in cielo su corner a due minuti dalla fine e poi segna il rigore della Champions.','strike','Didier Drogba header Bayern Munich 2012',
+        'Uomo delle finali e leader morale che fermò una guerra civile con un appello in diretta TV.',
+        ['Nel 2005 si inginocchiò in diretta TV con la squadra implorando la pace: una settimana dopo ci fu il cessate il fuoco.','Devolse un contratto da 3 milioni con la Pepsi per costruire un ospedale ad Abidjan.','Ha segnato 9 gol in 9 finali diverse con la maglia del Chelsea.'],
+        { skin:'#5C3824', hair:'long', hairCol:'#141414', beard:'goatee', jersey:'#1D4ED8', stripe:'#1D4ED8', collar:'#FFFFFF', acc:'captain' }),
+
+      mkP('etoo','Samuel Eto\'o','Il Re Leone','🇨🇲 Camerun','Mondo','leggenda','1997–2019','Centravanti',[9,10,9,6,9,10],
+        '«Corro come un nero per vivere come un bianco? No, corro perché amo vincere.»','Terzino aggiunto al Camp Nou 2010','Nell\'Inter del Triplete accetta di fare il terzino per Mourinho pur di conquistare la Champions.','slalom','Samuel Etoo Inter Barcelona 2010 sacrifice',
+        'Unico giocatore a vincere due Triplete consecutivi con due squadre diverse (Barça e Inter).',
+        ['Al Mallorca regalò orologi di lusso ai compagni e pagò i biglietti ai tifosi in trasferta.','Mourinho lo convinse a sacrificarsi in fascia nel 2010 trasformandolo nell\'eroe del Triplete.','Nel 2021 è diventato presidente della Federazione calcistica del Camerun.'],
+        { skin:'#4E2F1E', hair:'bald', hairCol:'#141414', beard:'goatee', jersey:'#1D4ED8', stripe:'#111827', collar:'#111827', acc:'crown' }),
+
+      mkP('milla','Roger Milla','Il Leone Indomabile','🇨🇲 Camerun','Mondo','leggenda','1970–1996','Centravanti',[8,7,8,7,9,10],
+        '«L\'età è solo un numero, conta quanto balla il tuo cuore.»','Gol a Higuita e danza Makossa \'90','A 38 anni scippa palla al portiere colombiano e inventa il ballo alla bandierina più famoso di sempre.','slalom','Roger Milla goal Colombia 1990 dance',
+        'Richiamato dal ritiro dal Presidente del Camerun, diventò l\'icona gioiosa di Italia \'90.',
+        ['Nel 1990 viveva già in pensione sull\'isola di Réunion finché non lo chiamò personalmente il Presidente.','A USA \'94 segnò alla Russia a 42 anni e 39 giorni, record imbattuto nei Mondiali.','La sua danza Makossa alla bandierina è stata imitata in ogni angolo del pianeta.'],
+        { skin:'#5C3824', hair:'short', hairCol:'#141414', beard:'mustache', jersey:'#15803D', stripe:'#FACC15', collar:'#DC2626', acc:'guitar' }),
+
+      // ==================== 44 NUOVI CALCIATORI (CULT, EXTRA-CAMPO & BIDONI) ====================
+      // --- ITALIA (+14 = 24 totali) ---
+      mkP('balotelli','Mario Balotelli','Super Mario','🇮🇹 Italia','Italia','cult','2006–oggi','Centravanti',[8,6,5,10,9,6],
+        '«Un postino esulta quando consegna una lettera?»','Doppietta alla Germania e posa statua','Siluro all\'incrocio a Euro 2012 seguito dalla posa immobile a muscoli tesi diventata meme eterno.','strike','Mario Balotelli gol Germania Euro 2012',
+        'Re assoluto dei tabloid inglesi tra fuochi d\'artificio in bagno, auto mimetiche e risposte geniali.',
+        ['La vigilia del derby di Manchester mandò a fuoco il bagno coi petardi; il giorno dopo mostrò "Why Always Me?".','A Kiev restò bloccato per oltre un minuto cercando di infilarsi la pettorina da allenamento.','Guidò la sua Mercedes dentro il cortile del carcere femminile di Brescia «solo per dare un\'occhiata».'],
+        { skin:'#6D442E', hair:'mohawk', hairCol:'#141414', jersey:'#2563EB', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('cassano','Antonio Cassano','Fantantonio','🇮🇹 Italia','Italia','cult','1999–2017','Seconda Punta',[10,4,5,10,7,6],
+        '«Se non avessi fatto il calciatore, sarei finito nei guai a Bari Vecchia.»','Stop di tacco volante in Bari–Inter \'99','A 17 anni aggancia un lancio di tacco al volo, salta Blanc e Panucci e fulmina l\'Inter.','slalom','Antonio Cassano gol Bari Inter 1999',
+        'Le sue "cassanate" sono entrate nel dizionario Treccani tra cornetti alla Nutella e litigi epici.',
+        ['A Madrid aveva un accordo segreto col cameriere dell\'hotel per ricevere 4 cornetti caldi alla Nutella ogni notte.','Espulso in finale di Coppa Italia 2003, uscì facendo platealmente le corna all\'arbitro Rosetti.','Con Fabio Capello ebbe un rapporto di guerra e amore sfociato in imitazioni virali in diretta TV.'],
+        { skin:'#EAB896', hair:'short', beard:'stubble', jersey:'#FFFFFF', stripe:'#DC2626', collar:'#DC2626', acc:'boot' }),
+
+      mkP('hubner','Dario Hübner','Tatanka (Il Bisonte)','🇮🇹 Italia','Italia','cult','1987–2011','Centravanti',[7,9,7,8,6,10],
+        '«Non corro molto, ma se la palla arriva in area ci penso io.»','Capocannoniere di Serie A a 35 anni','Con il Piacenza nel 2002 vince la classifica cannonieri a pari merito con Trezeguet (24 gol).','strike','Dario Hubner gol Piacenza Brescia',
+        'L\'eroe proletario del calcio italiano: ex fabbro, Marlboro negli intervalli e grappino nel caffè.',
+        ['Nell\'intervallo delle partite si rilassava fumando una sigaretta nello spogliatoio prima di rientrare a segnare.','Nel 2002 rifiutò di smettere di fumare durante una tournée estiva col Milan: «Io sono fatto così».','È l\'unico bomber ad aver vinto il titolo di capocannoniere in Serie C1, Serie B e Serie A.'],
+        { skin:'#EAB896', hair:'short', hairCol:'#4A3423', beard:'stubble', jersey:'#DC2626', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'cigar' }),
+
+      mkP('meroni','Gigi Meroni','La Farfalla Granata','🇮🇹 Italia','Italia','cult','1960–1967','Ala Destra',[9,6,6,9,10,9],
+        '«Non sono un ribelle, faccio solo ciò che mi va senza dar fastidio.»','Slalom da sogno a San Siro 1967','Salta tre difensori della Grande Inter con finte ipnotiche e beffa Sarti con un pallonetto morbido.','slalom','Gigi Meroni gol Inter Torino 1967',
+        'Artista bohémien anni \'60: dipingeva quadri, disegnava i propri abiti e portava scompiglio a Torino.',
+        ['Passeggiò tranquillamente per il centro di Torino portando al guinzaglio una gallina viva.','Rifiutò di tagliarsi i capelli da Beatle per i Mondiali \'66 dicendo che i capelli non giocano a pallone.','La protesta popolare dei tifosi granata bloccò la sua cessione record alla Juventus.'],
+        { skin:'#F2C9AC', hair:'beatle', hairCol:'#2B1F19', beard:'goatee', jersey:'#7F1D1D', stripe:'#7F1D1D', collar:'#FFFFFF', acc:'guitar' }),
+
+      mkP('vendrame','Ezio Vendrame','Il George Best Italiano','🇮🇹 Italia','Italia','cult','1967–1981','Trequartista',[9,3,4,10,9,8],
+        '«Ho giocato solo per far divertire la gente, mai per i soldi.»','Dribbling verso la propria porta','Per annoiare gli avversari che lo picchiavano, dribblò tutti tornando indietro fino al proprio portiere.','slalom','Ezio Vendrame storia Vicenza Padova',
+        'Poeta, scrittore e ribelle anarchico: odiava i ritiri, le regole e il calcio industrializzato.',
+        ['Durante Vicenza–Napoli fece un tunnel a un avversario, tornò indietro e gliene fece un altro ridendo.','Una volta, per evitare un\'amichevole inutile, si nascose dietro un cespuglio fumando finché non finì.','Dopo il ritiro ha pubblicato poesie e libri cult sul calcio di provincia e l\'amore per la libertà.'],
+        { skin:'#F0C5A7', hair:'long', hairCol:'#3B281E', beard:'full', jersey:'#FFFFFF', stripe:'#DC2626', collar:'#DC2626', acc:'cigar' }),
+
+      mkP('schillaci','Totò Schillaci','Il Re delle Notti Magiche','🇮🇹 Italia','Italia','cult','1982–1999','Centravanti',[7,10,7,7,6,10],
+        '«Non capivo cosa stesse succedendo, sentivo solo il boato dell\'Italia.»','6 gol e occhi sbarrati a Italia \'90','Partito come riserva, diventa capocannoniere e miglior giocatore del Mondiale con esultanze indimenticabili.','strike','Toto Schillaci gol Italia 90',
+        'Cresciuto nei quartieri popolari di Palermo, prima gommista poi eroe nazionale per un\'estate eterna.',
+        ['I suoi occhi sbarrati dopo ogni gol a Italia \'90 sono diventati il simbolo visivo degli anni \'90.','In Giappone allo Júbilo Iwata divenne una celebrità pop adorata dai tifosi locali.','Prima del Mondiale \'90 aveva una sola presenza in Nazionale e nessuno scommetteva su di lui.'],
+        { skin:'#E5B28D', hair:'short', hairCol:'#1C1613', jersey:'#2563EB', stripe:'#2563EB', collar:'#FFFFFF', acc:'boot' }),
+
+      mkP('torricelli','Moreno Torricelli','Geppetto','🇮🇹 Italia','Italia','cult','1988–2005','Terzino',[6,10,7,5,6,10],
+        '«Due mesi prima montavo mobili in fabbrica, poi marcavo i campioni.»','Dalla falegnameria alla Champions 1996','Scoperto da Trapattoni in un\'amichevole coi dilettanti della Caratese, vince tutto con la Juve.','save','Moreno Torricelli storia Juventus Caratese',
+        'La favola operaia più bella del calcio italiano: capelli lunghi, cuore infinito e zero grilli per la testa.',
+        ['Roberto Baggio lo soprannominò subito "Geppetto" per il suo precedente lavoro da falegname.','Passò direttamente dalla Serie D (dilettanti) alla Juventus titolare senza mai giocare in C o in B.','Nella finale Champions 1996 contro l\'Ajax giocò una partita monumentale annullando gli olandesi.'],
+        { skin:'#F0C5A7', hair:'long', hairCol:'#3B281E', jersey:'#FFFFFF', stripe:'#111827', collar:'#111827', acc:'boot' }),
+
+      mkP('vieri','Christian Vieri','Bobo','🇮🇹 Italia','Italia','cult','1991–2009','Centravanti',[7,9,8,8,9,8],
+        '«Sono più uomo io di tutti voi messi insieme!»','Gol da fondo campo col PAOK','All\'Atlético Madrid segna direttamente dalla linea di fondo con un effetto sinistro irreale.','banana','Christian Vieri gol Atletico Madrid PAOK',
+        'Re della movida milanese anni \'90, bomber implacabile e inventore della Bobo TV.',
+        ['Ha cambiato 13 squadre in carriera, diventando il primo giocatore pagato 90 miliardi di lire.','La sua sfuriata «Più uomo io!» in conferenza a Euro 2004 è entrata nella storia della TV.','Nel 2000 lanciò la celebre moda delle magliette "Sweet Years" insieme a Paolo Maldini.'],
+        { skin:'#EAB896', hair:'short', hairCol:'#1C1613', beard:'stubble', jersey:'#1D4ED8', stripe:'#111827', collar:'#111827', acc:'shades' }),
+
+      mkP('materazzi','Marco Materazzi','Matrix','🇮🇹 Italia','Italia','cult','1993–2011','Difensore',[6,10,8,9,7,9],
+        '«Preferisco la maglia di tua sorella.»','Gol di testa e testata a Berlino 2006','Segna il pareggio nella finale Mondiale, trasforma il rigore e provoca l\'espulsione di Zidane.','strike','Marco Materazzi gol Francia Berlino 2006',
+        'Provocatore nato, difensore goleador (12 gol in una sola Serie A!) e fedele scudiero di Mourinho.',
+        ['Nel 2006 è stato il protagonista assoluto della finale Mondiale sia nel bene che nella polemica eterna.','Ha collezionato oltre 100 tatuaggi, inclusa la Coppa del Mondo e le scarpe da basket.','Al fischio finale del Triplete 2010 scoppiò in lacrime abbracciato a Mourinho nel parcheggio del Bernabéu.'],
+        { skin:'#ECC0A0', hair:'short', hairCol:'#241B15', beard:'stubble', jersey:'#1D4ED8', stripe:'#111827', collar:'#111827', acc:'whistle' }),
+
+      mkP('chinaglia','Giorgio Chinaglia','Long John','🇮🇹 Italia','Italia','cult','1964–1983','Centravanti',[7,10,10,9,7,9],
+        '«Io sono Giorgio Chinaglia, e quando parlo io si tace!»','Il dito al CT Valcareggi 1974','Sostituito contro Haiti ai Mondiali \'74, manda a quel paese il CT in diretta mondiale uscendo dal campo.','strike','Giorgio Chinaglia Lazio Cosmos storia',
+        'Capopopolo della Lazio 1974 e poi stella assoluta ai NY Cosmos dove comandava persino su Pelé.',
+        ['Ai Mondiali 1974 litigò furiosamente con il CT Valcareggi urlandogli insulti davanti alle telecamere.','Nello spogliatoio della Lazio del \'74 girava armato per scherzo tra le due fazioni rivali della squadra.','Ai NY Cosmos segnò 242 gol diventando più famoso di Pelé nei locali di Manhattan.'],
+        { skin:'#EAB896', hair:'medium', hairCol:'#1C1613', jersey:'#38BDF8', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'captain' }),
+
+      mkP('dicanio','Paolo Di Canio','Il Ribelle di Quarticciolo','🇮🇹 Italia','Italia','cult','1985–2008','Attaccante',[8,10,8,9,8,9],
+        '«Il fair play viene prima di un gol facile.»','Prende la palla con le mani per salvare il portiere','In Everton–West Ham 2000 blocca un cross con le mani a porta vuota perché il portiere avversario era infortunato.','save','Paolo Di Canio fair play Everton 2000',
+        'Temperamento vulcanico, capace di spingere un arbitro e poi vincere il Premio FIFA Fair Play.',
+        ['Per quel gesto di fair play con l\'Everton ricevette il FIFA Fair Play Award nel 2001.','Due anni prima era stato squalificato 11 giornate per aver spinto a terra l\'arbitro Paul Alcock.','Il suo gol al volo in sforbiciata contro il Wimbledon è tra i più belli della Premier League.'],
+        { skin:'#ECC0A0', hair:'short', hairCol:'#241B15', jersey:'#7F1D1D', stripe:'#38BDF8', collar:'#38BDF8', acc:'whistle' }),
+
+      mkP('bruno','Pasquale Bruno','O\' Animale','🇮🇹 Italia','Italia','cult','1979–1998','Difensore',[4,10,7,10,5,9],
+        '«Se passa la palla, l\'uomo non passa.»','Entrate epiche e derby di Torino','Difensore duro come il granito, temuto da ogni attaccante della Serie A anni \'80 e \'90.','save','Pasquale Bruno O Animale storia Torino',
+        'Soprannome leggendario, 11 cartellini rossi in Serie A e una seconda giovinezza da idolo in Scozia.',
+        ['In un derby di Torino del 1991 fu espulso e trattenuto a fatica da quattro compagni mentre inseguiva l\'arbitro.','A fine carriera andò agli Hearts di Edimburgo diventando un idolo assoluto dei tifosi scozzesi.','Fuori dal campo è un gentiluomo simpaticissimo che ride spesso della sua fama da "cattivo".'],
+        { skin:'#E6B38E', hair:'curls', hairCol:'#1C1613', beard:'mustache', jersey:'#7F1D1D', stripe:'#7F1D1D', collar:'#FFFFFF', acc:'whistle' }),
+
+      mkP('zaccardo','Cristian Zaccardo','Il Campione su LinkedIn','🇮🇹 Italia','Italia','cult','2000–2019','Difensore',[6,8,6,6,7,8],
+        '«Cerco squadra, sono ancora integro e campione del mondo.»','L\'annuncio virale su LinkedIn 2017','Svincolato a 35 anni, pubblica il proprio curriculum su LinkedIn diventando notizia mondiale.','save','Cristian Zaccardo LinkedIn annuncio squadra',
+        'Campione del Mondo 2006 (unico a subire un gol su azione a Berlino... un suo autogol!) e pioniere del social recruiting.',
+        ['Nel luglio 2017 pubblicò un post su LinkedIn cercando un nuovo club: ricevette offerte da mezzo mondo.','Ai Mondiali 2006 l\'Italia subì solo 2 gol: il rigore di Zidane e lo sfortunato autogol di Zaccardo contro gli USA.','Dopo quell\'annuncio social firmò a Malta con gli Hamrun Spartans diventando un caso di marketing.'],
+        { skin:'#F0C5A7', hair:'short', hairCol:'#3B281E', jersey:'#2563EB', stripe:'#2563EB', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('graziani','Ciccio Graziani','Ciccio','🇮🇹 Italia','Italia','cult','1970–1988','Centravanti',[7,10,8,8,6,10],
+        '«Non si può sbagliare così! Dai ragazzi, sveglia!»','Urla epiche a "Campioni, il sogno"','Campione del Mondo \'82 e poi leggenda della TV italiana come mister del Cervia.','strike','Ciccio Graziani Cervia Campioni il sogno urla',
+        'Cuore d\'oro, grinta infinita e sfuriate televisive entrate nell\'immaginario pop italiano.',
+        ['Le sue sfuriate negli spogliatoi del Cervia nel reality "Campioni" sono ancora oggi meme virali.','Vinse il Mondiale 1982 da titolare giocando la finale con una spalla dolorante finché non uscì al 7\'.','Nel 1984 sbagliò il rigore decisivo in finale Coppa Campioni con la Roma, parlandone sempre con grande umanità.'],
+        { skin:'#EAB896', hair:'bald', hairCol:'#4A3423', beard:'mustache', jersey:'#7F1D1D', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'whistle' }),
+
+      // --- EUROPA (+16 = 28 totali) ---
+      mkP('alidia','Ali Dia','Il Finto Cugino di Weah','🇸🇳 Senegal / 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier','Europa','bidone','1996','Attaccante (?)',[1,4,2,10,3,5],
+        '«Pronto mister Souness? Sono George Weah, prendi mio cugino!»','53 minuti mitici in Premier League','Con una telefonata truffa convince il Southampton a farlo esordire contro il Leeds: un disastro comico.','slalom','Ali Dia Southampton 53 minutes highlights',
+        'L\'autore della più grande beffa telefonica della storia della Premier League.',
+        ['Un amico telefonò all\'allenatore Graeme Souness fingendosi George Weah e raccomandando "suo cugino".','Entrò al 32° minuto e sembrava «Bambi sul ghiaccio»: Souness lo sostituì dopo 53 minuti disastrosi.','Sfiorò incredibilmente un gol su tiro deviato, poi sparì dal calcio professionistico per sempre.'],
+        { skin:'#5C3824', hair:'short', hairCol:'#141414', jersey:'#DC2626', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('gascoigne','Paul Gascoigne','Gazza','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inghilterra','Europa','cult','1985–2004','Trequartista',[9,7,7,10,7,9],
+        '«Non faccio mai previsioni e non ne farò mai.»','Sombrero alla Scozia e Dentist\'s Chair','A Euro \'96 scavalca Hendry, segna al volo e si sdraia a terra facendosi versare acqua in bocca.','sombrero','Paul Gascoigne goal Scotland Euro 96',
+        'Genio puro e bambino ingestibile, re degli scherzi più assurdi della storia del calcio.',
+        ['Si presentò all\'allenamento del Tottenham portando uno struzzo vivo con la maglia numero 8.','Raccolse il cartellino giallo caduto all\'arbitro e glielo sventolò in faccia, venendo ammonito davvero.','A Roma alla Lazio faceva impazzire Dino Zoff con scherzi continui e risate contagiose.'],
+        { skin:'#F6D1B8', hair:'short', hairCol:'#D4A857', jersey:'#FFFFFF', stripe:'#1D4ED8', collar:'#1D4ED8', acc:'whistle' }),
+
+      mkP('vinniejones','Vinnie Jones','The Axe','🏴󠁧󠁢󠁷󠁬󠁳󠁿 Galles','Europa','cult','1984–1999','Mediano',[4,10,9,10,7,8],
+        '«In campo non facevo prigionieri, a Hollywood nemmeno.»','La presa storica a Gascoigne 1988','Leader della "Crazy Gang" del Wimbledon, poi diventato star di Hollywood nei film di Guy Ritchie.','save','Vinnie Jones Wimbledon Crazy Gang',
+        'Record di espulsione più veloce (3 secondi!), poi attore cult in "Lock & Stock" e "Snatch".',
+        ['La foto in cui blocca Gascoigne in modo "poco ortodosso" nel 1988 è appesa in migliaia di pub inglesi.','Con il Wimbledon dei "matti" vinse clamorosamente la FA Cup 1988 contro il grande Liverpool.','Dopo il ritiro ha recitato in oltre 70 film a Hollywood interpretando sempre il duro.'],
+        { skin:'#F4CCB0', hair:'short', hairCol:'#241B15', jersey:'#1D4ED8', stripe:'#FACC15', collar:'#FACC15', acc:'shades' }),
+
+      mkP('bendtner','Nicklas Bendtner','Lord Bendtner','🇩🇰 Danimarca','Europa','bidone','2005–2021','Centravanti',[5,5,6,10,8,5],
+        '«Se potessi, sarei il miglior attaccante del mondo.»','Boxer sponsorizzati a Euro 2012','Segna al Portogallo e abbassa i pantaloncini mostrando mutande con il logo di uno sponsor di scommesse.','strike','Nicklas Bendtner Lord highlights',
+        'Autostima cosmica inversamente proporzionale ai gol: i tifosi gli hanno persino comprato un titolo nobiliare.',
+        ['Nei test psicologici dell\'Arsenal ottenne 10 su 10 in autostima, un punteggio mai visto prima dallo staff.','Per lo sponsor sulle mutande a Euro 2012 fu multato 100.000 euro dalla UEFA (pagati dallo sponsor!).','Una rivista danese gli comprò un piede quadrato di terra in Scozia rendendolo ufficialmente "Lord".'],
+        { skin:'#F6D3BC', hair:'spiky', hairCol:'#D4A857', jersey:'#DC2626', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'crown' }),
+
+      mkP('crouch','Peter Crouch','Crouchy','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inghilterra','Europa','cult','1998–2019','Centravanti',[6,7,7,8,7,9],
+        '«Cosa sarei diventato se non fossi stato un calciatore? Vergine.»','La Robot Dance in Nazionale','Alto 2 metri e 01, dopo un gol con l\'Inghilterra lancia il ballo del robot diventando icona pop.','bicycle','Peter Crouch robot dance goal England',
+        'Il calciatore più autoironico d\'Inghilterra, podcaster di successo e maestro delle rovesciate da gigante.',
+        ['La sua risposta fulminante «Sarei rimasto vergine» è votata tra le migliori battute sportive di sempre.','Nonostante i 201 cm di altezza, segnava gol spettacolari in sforbiciata volante.','Ha promesso di rifare la Robot Dance solo quando ha raggiunto i 100 gol in Premier League.'],
+        { skin:'#F6D3BC', hair:'short', hairCol:'#4A3423', jersey:'#FFFFFF', stripe:'#DC2626', collar:'#DC2626', acc:'boot' }),
+
+      mkP('gravesen','Thomas Gravesen','Mad Dog','🇩🇰 Danimarca','Europa','cult','1995–2008','Mediano',[4,10,6,10,5,7],
+        '«Non so nemmeno come sono finito al Real Madrid dei Galácticos.»','La rissa in allenamento con Robinho','Arrivato al Real Madrid tra Zidane e Ronaldo, spaccava gambe in allenamento e faceva la "Gravesinha".','save','Thomas Gravesen Gravesinha Real Madrid',
+        'Oggi vive da milionario a Las Vegas dopo aver investito i suoi guadagni e giocato a poker.',
+        ['Al Real Madrid inventò la "Gravesinha": una finta involontaria in cui quasi si distruggeva il ginocchio da solo.','Veniva chiamato "L\'Orco" dai compagni spagnoli per la sua foga spaventosa nelle partitelle.','Dopo il ritiro si è trasferito a Las Vegas accumulando un patrimonio stimato in oltre 100 milioni.'],
+        { skin:'#F5CFB6', hair:'bald', jersey:'#FFFFFF', stripe:'#1E3A8A', collar:'#1E3A8A', acc:'shades' }),
+
+      mkP('drenthe','Royston Drenthe','Roya2Faces','🇳🇱 Paesi Bassi','Europa','bidone','2005–2023','Esterno',[6,6,4,9,8,5],
+        '«A Madrid ero giovane, ricco e volevo godermi la vita.»','Gol da 35 metri all\'esordio col Real','Esordisce al Real Madrid con una bomba da fuori area, poi si perde tra feste, rap e prestiti.','strike','Royston Drenthe Real Madrid goal Sevilla',
+        'Talento esplosivo bruciato in fretta, diventato poi rapper ("Roya2Faces"), attore e persino operatore sanitario.',
+        ['Dopo il boom all\'Europeo U21 2007 il Real lo pagò 14 milioni, ma la movida madrilena prese il sopravvento.','Ha inciso diversi brani rap collaborando con artisti olandesi sotto il nome Roya2Faces.','Dopo aver perso gran parte dei suoi guadagni ha lavorato con umiltà come assistente sanitario in Olanda.'],
+        { skin:'#6D442E', hair:'dreads', hairCol:'#141414', jersey:'#FFFFFF', stripe:'#EA580C', collar:'#EA580C', acc:'guitar' }),
+
+      mkP('faubert','Julien Faubert','Il Dormiglione del Bernabéu','🇫🇷 Francia','Europa','bidone','2004–2019','Esterno',[4,5,3,9,5,5],
+        '«Non stavo dormendo in panchina, avevo solo chiuso gli occhi!»','Il pisolino in panchina al Real Madrid','In prestito misterioso al Real nel 2009, viene ripreso dalle telecamere mentre sonnecchia in panchina.','save','Julien Faubert sleeping bench Real Madrid',
+        'Uno dei trasferimenti più inspiegabili della storia del Real Madrid: 54 minuti giocati in 6 mesi.',
+        ['Saltò persino un allenamento del Real Madrid perché pensava erroneamente di avere il giorno libero.','Le immagini di lui addormentato in panchina contro il Villarreal fecero il giro del mondo.','Lo stesso Faubert rise anni dopo dicendo che all\'inizio pensava che la chiamata del Real fosse uno scherzo.'],
+        { skin:'#C68B63', hair:'bald', beard:'goatee', jersey:'#FFFFFF', stripe:'#111827', collar:'#111827', acc:'shades' }),
+
+      mkP('woodgate','Jonathan Woodgate','L\'Esordio Maledetto','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inghilterra','Europa','bidone','1998–2016','Difensore',[6,7,6,7,6,7],
+        '«Difficile immaginare un debutto peggiore del mio.»','Autogol + Espulsione all\'esordio Real','Dopo 17 mesi di infortunio debutta col Real Madrid: fa un autogol in tuffo e viene espulso.','save','Jonathan Woodgate Real Madrid debut own goal red card',
+        'Ottimo difensore perseguitato da una sfortuna cosmica che lo ha reso icona dei debutti horror.',
+        ['I tifosi del Bernabéu gli riservarono comunque una standing ovation ironica e solidale mentre usciva espulso.','I lettori del quotidiano Marca lo votarono nel 2007 come "peggior acquisto del XXI secolo" del Real.','Nonostante tutto, tornò in Inghilterra vincendo la Coppa di Lega da capitano col Tottenham.'],
+        { skin:'#F5CFB6', hair:'short', hairCol:'#4A3423', jersey:'#FFFFFF', stripe:'#1E3A8A', collar:'#1E3A8A', acc:'whistle' }),
+
+      mkP('akinfenwa','Adebayo Akinfenwa','The Beast','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inghilterra','Europa','cult','2001–2022','Centravanti',[5,10,9,7,7,10],
+        '«Dicevano che ero troppo grosso per giocare, ho segnato oltre 200 gol.»','102 chili di muscoli e gol in area','Giocatore più forte fisicamente su FIFA per anni, idolo assoluto delle serie minori inglesi.','strike','Adebayo Akinfenwa The Beast highlights',
+        'Sollevava 200 kg su panca piana, brand "Beast Mode On" e telefonata video con Jürgen Klopp.',
+        ['Quando portò il Wycombe in Championship a 38 anni, il suo idolo Jürgen Klopp lo chiamò in diretta su WhatsApp.','Per anni ha avuto 99 di forza fisica sul videogioco FIFA, più di qualsiasi altro giocatore al mondo.','Dopo il ritiro ha debuttato persino sul ring del wrestling professionistico.'],
+        { skin:'#4E2F1E', hair:'bald', beard:'full', jersey:'#1D4ED8', stripe:'#38BDF8', collar:'#38BDF8', acc:'crown' }),
+
+      mkP('delap','Rory Delap','Il Lanciatore di Missili','🇮🇪 Irlanda','Europa','cult','1994–2013','Centrocampista',[5,9,7,6,5,9],
+        '«Le mie rimesse laterali valgono come calci d\'angolo.»','Rimesse laterali da 40 metri a 60 km/h','Ex campione giovanile di giavellotto, terrorizzava l\'Arsenal di Wenger con rimesse tese in area.','banana','Rory Delap long throws Stoke City',
+        'Ha trasformato un gesto banale come la rimessa laterale nell\'arma tattica più temuta della Premier.',
+        ['Arsène Wenger propose scherzosamente di abolire le rimesse con le mani dopo aver perso contro lo Stoke.','Alcuni portieri avversari preferivano concedere il calcio d\'angolo piuttosto che una rimessa a Delap.','I raccattapalle dello Stoke avevano l\'ordine di passargli sempre un asciugamano per asciugare il pallone.'],
+        { skin:'#F6D3BC', hair:'short', hairCol:'#5A412C', jersey:'#DC2626', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'boot' }),
+
+      mkP('barthez','Fabien Barthez','Il Divino Calvo','🇫🇷 Francia','Europa','cult','1990–2007','Portiere',[7,7,8,9,8,8],
+        '«La mia testa pelata porta fortuna a tutta la Francia.»','Il bacio di Laurent Blanc sulla pelata','Prima di ogni partita dei Mondiali \'98 Blanc gli baciava la testa: vinsero Coppa del Mondo ed Europeo.','save','Fabien Barthez Laurent Blanc kiss 1998',
+        'Portiere spericolato, fumatore e poi pilota professionista di auto da corsa alla 24 Ore di Le Mans.',
+        ['Il rito del bacio sulla pelata di Blanc divenne il talismano portafortuna della Francia campione \'98.','Dopo il ritiro dal calcio ha corso davvero nella leggendaria 24 Ore di Le Mans.','Al Manchester United a volte usciva a centrocampo a palleggiare facendo venire i brividi a Ferguson.'],
+        { skin:'#F2C9AC', hair:'bald', beard:'stubble', jersey:'#FACC15', stripe:'#1D4ED8', collar:'#1D4ED8', acc:'gloves' }),
+
+      mkP('basler','Mario Basler','Super Mario Tedesco','🇩🇪 Germania','Europa','cult','1987–2004','Centrocampista',[9,6,7,10,8,7],
+        '«Fumo e bevo birra, ma in campo corro comunque più di chi non sa calciare.»','Gol direttamente da calcio d\'angolo','Specialista di punizioni e corner diretti in porta, con una sigaretta sempre pronta dopo il 90°.','banana','Mario Basler corner goal Bayern Munich',
+        'Ribelle bavarese con un destro telecomandato e una passione leggendaria per birra e nicotina.',
+        ['Segnò il gol dell\'1-0 su punizione nella finale Champions 1999 (poi persa dal Bayern al 92°).','Il Bayern gli mise un detective privato per beccarlo nei pub la sera: Basler offrì da bere al detective.','Ha segnato più gol direttamente da calcio d\'angolo di quasi chiunque nella storia della Bundesliga.'],
+        { skin:'#F5CFB6', hair:'short', hairCol:'#3B281E', jersey:'#DC2626', stripe:'#1D4ED8', collar:'#FFFFFF', acc:'cigar' }),
+
+      mkP('bosman','Jean-Marc Bosman','L\'Uomo della Sentenza','🇧🇪 Belgio','Europa','cult','1983–1996','Centrocampista',[6,7,6,8,5,8],
+        '«Ho vinto per tutti i calciatori del mondo, anche se ho perso la mia carriera.»','La Sentenza Bosman del 1995','Un mediano qualunque del Liegi trascina la UEFA in tribunale e cambia per sempre il calciomercato mondiale.','save','Jean Marc Bosman ruling story',
+        'Non vinse Palloni d\'Oro, ma la sua battaglia legale del 1995 ha rivoluzionato lo sport moderno.',
+        ['Nel 1990 il Liegi bloccò il suo trasferimento al Dunkerque: Bosman fece causa alla Corte Europea.','Nel 1995 ottenne il diritto per ogni giocatore a fine contratto di trasferirsi gratis, abolendo i limiti UE.','Mentre i calciatori diventavano multimilionari grazie a lui, Bosman visse anni difficili lontano dai riflettori.'],
+        { skin:'#F5CFB6', hair:'classic', hairCol:'#5A412C', jersey:'#DC2626', stripe:'#111827', collar:'#FACC15', acc:'whistle' }),
+
+      mkP('beckham','David Beckham','Spice Boy','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inghilterra','Europa','cult','1992–2013','Centrocampista',[8,8,8,4,10,9],
+        '«Volevo solo calciare il pallone meglio di chiunque altro.»','Punizione al 93° contro la Grecia 2001','All\'ultimo respiro manda l\'Inghilterra ai Mondiali con un destro a giro telecomandato.','banana','David Beckham free kick Greece 2001',
+        'Icona pop planetaria, marito di Victoria delle Spice Girls, modello, proprietario dell\'Inter Miami e apicoltore.',
+        ['Ferguson gli lanciò per rabbia uno scarpino negli spogliatoi colpendolo sopra il sopracciglio.','Nel 1998 scatenò un dibattito nazionale in UK facendosi fotografare in vacanza con un pareo.','Ha confessato di allineare maniacalmente tutte le lattine nel frigorifero in numero pari.'],
+        { skin:'#F5CFB6', hair:'spiky', hairCol:'#D4A857', beard:'stubble', jersey:'#DC2626', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('bullard','Jimmy Bullard','Il Comico della Premier','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inghilterra','Europa','cult','1998–2012','Centrocampista',[7,8,7,10,7,9],
+        '«Se non ti diverti giocando a calcio, hai sbagliato mestiere.»','L\'imitazione di Phil Brown in campo','Segna al Manchester City, fa sedere i compagni in cerchio sul prato e imita la strigliata del mister.','panenka','Jimmy Bullard Phil Brown celebration Hull City',
+        'Sorriso perenne, capelli biondi al vento e la capacità di far ridere persino gli avversari in campo.',
+        ['L\'anno prima il mister Phil Brown aveva sgridato la squadra seduta in campo all\'intervallo: Bullard lo imitò esultando!','Durante una partita fissò il temibilissimo Duncan Ferguson con una faccia buffa facendolo scoppiare a ridere.','È diventato uno dei personaggi televisivi più amati del calcio inglese.'],
+        { skin:'#F6D3BC', hair:'long', hairCol:'#D4A857', jersey:'#F59E0B', stripe:'#111827', collar:'#111827', acc:'whistle' }),
+
+      // --- SUDAMERICA (+10 = 20 totali) ---
+      mkP('kaiser','Carlos Kaiser','Il Più Grande Truffatore','🇧🇷 Brasile','Sudamerica','bidone','1979–1999','Attaccante Fantasma',[3,1,7,10,8,2],
+        '«I club hanno ingannato tanti giocatori, qualcuno doveva vendicarli!»','20 anni di carriera senza mai giocare','Firmò per Botafogo, Flamengo e Vasco da Gama fingendo sempre infortuni e facendo amicizia coi giornalisti.','slalom','Carlos Kaiser biggest football fraud documentary',
+        'Il genio della truffa: usava un telefono finto per fingere offerte europee e non toccò mai palla in gare ufficiali.',
+        ['Quando un presidente lo obbligò finalmente a entrare in campo, scavalcò la recinzione per litigare con un tifoso e farsi espellere prima di toccare palla!','Girava negli spogliatoi con un cellulare giocattolo parlando in finto inglese per simulare offerte dall\'estero.','I compagni lo adoravano perché era il miglior organizzatore di feste di tutta Rio de Janeiro.'],
+        { skin:'#D9A17C', hair:'mullet', hairCol:'#141414', beard:'mustache', jersey:'#111827', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('higuita','René Higuita','El Loco','🇨🇴 Colombia','Sudamerica','cult','1985–2009','Portiere',[8,7,8,10,8,8],
+        '«Tutti i grandi errori nascono dalla paura di rischiare.»','La Parata dello Scorpione a Wembley','Nel 1995 si tuffa in avanti lasciando passare il tiro sopra la testa e respinge coi tacchi a mezz\'aria.','scorpion','Rene Higuita Scorpion Kick Wembley 1995',
+        'Portiere-regista con 41 gol segnati, ricci svolazzanti e una vita da romanzo sudamericano.',
+        ['La parata dello Scorpione nacque da uno spot girato con dei bambini: promise di farla a Wembley e mantenne la parola.','Nel 1993 fece da mediatore per liberare la figlia rapita di un amico, finendo però in carcere per 7 mesi.','Usciva spesso fino a centrocampo a dribblare gli attaccanti avversari tra il panico dei suoi allenatori.'],
+        { skin:'#C99068', hair:'mullet', hairCol:'#141414', beard:'mustache', jersey:'#10B981', stripe:'#FACC15', collar:'#111827', acc:'gloves' }),
+
+      mkP('adriano','Adriano','L\'Imperatore','🇧🇷 Brasile','Sudamerica','cult','2000–2016','Centravanti',[9,8,7,9,8,8],
+        '«Nelle favelas ho ritrovato la pace che i milioni non mi davano.»','Sinistro nucleare su punizione al Real','Esordisce al Bernabéu con l\'Inter scagliando una punizione a 170 km/h che piega la traversa.','strike','Adriano Imperatore goal Real Madrid 2001',
+        'Potenza fisica irreale (99 di tiro su PES 6!), segnato profondamente dalla perdita del padre.',
+        ['Su Pro Evolution Soccer 6 aveva 99 di potenza tiro ed era considerato il giocatore più illegale dei videogiochi.','Dopo la morte del padre perse la gioia del calcio europeo scegliendo di tornare a vivere tra gli amici a Rio.','Nel 2004 vinse quasi da solo la Copa América segnando al 93° nella finale contro l\'Argentina.'],
+        { skin:'#8C583A', hair:'short', hairCol:'#141414', jersey:'#1D4ED8', stripe:'#111827', collar:'#111827', acc:'crown' }),
+
+      mkP('edmundo','Edmundo','O Animal','🇧🇷 Brasile','Sudamerica','cult','1992–2008','Attaccante',[9,8,7,10,8,7],
+        '«Il Carnevale di Rio viene prima di qualsiasi partita.»','Fuga al Carnevale di Rio 1999','Lascia la Fiorentina in piena corsa Scudetto per volare a ballare sul carro del Carnevale di Rio.','slalom','Edmundo O Animal Fiorentina Carnevale',
+        'Talento cristallino e testa caldissima: una delle personalità più esplosive mai viste in Serie A.',
+        ['Aveva inserito nel contratto con la Fiorentina una clausola per poter volare al Carnevale di Rio a febbraio.','Al compleanno del figlio in Brasile offrì birra a uno scimpanzé del circo scatenando le proteste degli animalisti.','Con Batistuta formò a Firenze una coppia d\'attacco stellare prima della sua clamorosa fuga.'],
+        { skin:'#C68B63', hair:'short', hairCol:'#141414', jersey:'#6D28D9', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'shades' }),
+
+      mkP('vampeta','Vampeta','Il Re delle Capriole','🇧🇷 Brasile','Sudamerica','bidone','1993–2011','Mediano',[5,6,6,10,6,7],
+        '«Loro fingevano di pagarmi e io fingevo di giocare.»','Capriole ubriaco al Palazzo Presidenziale','Dopo il Mondiale 2002 rotola giù per la scalinata del palazzo presidenziale di Brasilia tra le risate di tutti.','sombrero','Vampeta cambalhota Planalto 2002',
+        'Meteora all\'Inter (1 sola presenza in Serie A), ma leggenda assoluta della goliardia brasiliana.',
+        ['Arrivato all\'Inter come grande colpo del 2000, giocò una sola partita di campionato prima di sparire.','La sua discesa a capriole ubriaco a Brasilia con la medaglia d\'oro al collo è un cult nazionale.','Posò persino nudo per una rivista brasiliana usando i soldi per restaurare un vecchio cinema del suo paese.'],
+        { skin:'#5C3824', hair:'short', hairCol:'#141414', jersey:'#1D4ED8', stripe:'#111827', collar:'#111827', acc:'guitar' }),
+
+      mkP('chilavert','José Luis Chilavert','El Bulldog','🇵🇾 Paraguay','Sudamerica','cult','1982–2004','Portiere Bomber',[7,10,10,9,7,9],
+        '«Non ho paura di nessuno, figuriamoci di un attaccante.»','Tripletta da portiere in una sola partita','Specialista di punizioni e rigori (67 gol in carriera!), unico portiere a segnare una tripletta.','banana','Jose Luis Chilavert free kicks hat trick',
+        'Carattere indomabile, risse leggendarie e candidatura persino alla Presidenza del Paraguay.',
+        ['Nel 1999 con il Vélez segnò 3 gol nella stessa partita contro il Ferro Carril Oeste.','Segnò un gol pazzesco direttamente dalla propria metà campo contro il River Plate nel 1996.','Nel 2023 si è candidato davvero alle elezioni presidenziali del Paraguay.'],
+        { skin:'#D9A17C', hair:'short', hairCol:'#1C1613', jersey:'#15803D', stripe:'#FFFFFF', collar:'#DC2626', acc:'gloves' }),
+
+      mkP('palermo','Martín Palermo','El Loco','🇦🇷 Argentina','Sudamerica','cult','1992–2011','Centravanti',[7,10,8,9,6,10],
+        '«Se ne sbaglio tre, tiro anche il quarto!»','3 rigori sbagliati in una sola partita','In Argentina–Colombia 1999 sbaglia tre rigori nella stessa gara entrando nel Guinness dei Primati.','strike','Martin Palermo 3 missed penalties 1999',
+        'Idolo eterno del Boca Juniors, capace di segnare gol assurdi anche di testa da 40 metri.',
+        ['Il suo record di 3 rigori sbagliati nella stessa partita è ancora nel Guinness World Records.','Nel 2009 segnò un gol di testa da 38,9 metri di distanza approfittando di un rinvio corto del portiere.','Al Villarreal si ruppe tibia e perone perché un muretto crollò mentre festeggiava un gol coi tifosi.'],
+        { skin:'#F0C5A7', hair:'spiky', hairCol:'#FACC15', jersey:'#1D4ED8', stripe:'#FACC15', collar:'#FACC15', acc:'boot' }),
+
+      mkP('valderrama','Carlos Valderrama','El Pibe','🇨🇴 Colombia','Sudamerica','cult','1981–2002','Trequartista',[10,5,9,7,10,9],
+        '«Io non corro, io penso. È il pallone che deve correre.»','Filtrante no-look contro la Germania \'90','Al 92° a San Siro inventa un passaggio impossibile tra quattro tedeschi per il pareggio storico.','slalom','Carlos Valderrama assist Rincon Germany 1990',
+        'La chioma afro bionda più celebre della storia, immortalata in una statua alta sei metri.',
+        ['A Santa Marta gli hanno costruito una statua di bronzo di 6 metri con i ricci dorati.','Nel 2013 si tinse tutta la chioma di rosa acceso per una campagna contro il tumore al seno.','Giocava praticamente camminando, ma faceva girare tutta la squadra con un solo tocco.'],
+        { skin:'#C99068', hair:'afro', hairCol:'#FACC15', beard:'mustache', jersey:'#FACC15', stripe:'#1D4ED8', collar:'#DC2626', acc:'shades' }),
+
+      mkP('oneill','Fabián O\'Neill','El Mago','🇺🇾 Uruguay','Sudamerica','cult','1992–2003','Trequartista',[10,5,5,10,8,7],
+        '«Zidane disse che ero il più forte con cui avesse mai giocato.»','Tunnel e magie a Cagliari','Talento puro paragonato a Maradona, sprecato tra notti brave, generosità estrema e zero disciplina.','elastico','Fabian O Neill Cagliari Juventus skills',
+        'Zinedine Zidane lo definì il giocatore più talentuoso mai incontrato; lui scelse la vita libera in Uruguay.',
+        ['Quando si ritirò aveva regalato gran parte dei suoi soldi agli amici del paese: «Non mi interessano i soldi».','Arrivava agli allenamenti dopo notti intere di festa e faceva comunque numeri da circo.','Zidane, suo compagno alla Juve, lo elogiò pubblicamente definendolo un fenomeno puro.'],
+        { skin:'#EAB896', hair:'short', hairCol:'#241B15', jersey:'#38BDF8', stripe:'#111827', collar:'#111827', acc:'wine' }),
+
+      mkP('icardi','Mauro Icardi','Maurito','🇦🇷 Argentina','Sudamerica','cult','2012–oggi','Centravanti',[7,7,6,9,8,6],
+        '«In area di rigore basta un tocco, il resto è rumore.»','Tripletta nel derby di Milano 2017','Bomber implacabile d\'area piccola, al centro della telenovela gossip più seguita del calcio moderno.','strike','Mauro Icardi tripletta derby Inter Milan 2017',
+        'Capocannoniere spietato in campo, protagonista fisso di copertine, auto di lusso e drammi social fuori.',
+        ['È diventato capitano dell\'Inter a soli 22 anni vincendo due volte la classifica cannonieri di Serie A.','La sua storia d\'amore e i litigi social con Wanda Nara hanno dominato le cronache per un decennio.','Si è tatuato il volto di un leone enorme su tutto il petto insieme ai nomi dei figli.'],
+        { skin:'#F0C5A7', hair:'spiky', hairCol:'#241B15', beard:'stubble', jersey:'#1D4ED8', stripe:'#111827', collar:'#111827', acc:'shades' }),
+
+      // --- MONDO (+4 = 8 totali) ---
+      mkP('miura','Kazuyoshi Miura','King Kazu','🇯🇵 Giappone','Mondo','cult','1986–oggi','Attaccante',[7,9,9,7,9,10],
+        '«Finché il mio cuore batte per il calcio, non smetto.»','In campo da professionista verso i 60 anni','Il calciatore professionista più longevo della storia, protagonista in 5 decenni diversi!','strike','Kazuyoshi Miura King Kazu oldest footballer',
+        'Ha ispirato il manga "Captain Tsubasa" (Holly e Benji) e continua a giocare sfidando il tempo.',
+        ['A 15 anni partì da solo dal Giappone verso il Brasile senza sapere il portoghese per imparare a giocare.','Nel 1994 fu il primo calciatore giapponese a giocare in Serie A, con la maglia del Genoa.','La sua esultanza "Kazu Dance" è ancora oggi un rito nazionale in Giappone.'],
+        { skin:'#F2C9AC', hair:'medium', hairCol:'#1C1613', jersey:'#1D4ED8', stripe:'#FFFFFF', collar:'#DC2626', acc:'crown' }),
+
+      mkP('taribowest','Taribo West','Il Pastore con le Treccine','🇳🇬 Nigeria','Mondo','cult','1992–2007','Difensore',[5,10,7,10,9,9],
+        '«Dio mi ha detto che devo giocare titolare domenica.»','Treccine verdi e gol all\'Inter','Difensore roccioso con iconiche treccine colorate, oggi pastore pentecostale a Lagos.','save','Taribo West Inter Milan green hair',
+        'Famoso per le treccine fluo, le prediche nello spogliatoio e il mistero eterno sulla sua vera età.',
+        ['Disse a Marcello Lippi all\'Inter: «Dio mi ha detto che devo giocare»; Lippi rispose «A me non ha detto nulla!».','Un ex presidente del Partizan sostenne che West avesse 12 anni in più rispetto ai documenti.','Dopo il ritiro ha fondato una chiesa a Lagos diventando pastore a tempo pieno.'],
+        { skin:'#4E2F1E', hair:'greenbraids', hairCol:'#10B981', jersey:'#15803D', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'crown' }),
+
+      mkP('campos','Jorge Campos','El Brody','🇲🇽 Messico','Mondo','cult','1988–2004','Portiere / Punta',[8,8,8,10,10,9],
+        '«Se non segnano gli attaccanti, cambio maglia e salgo io!»','Portiere in maglia fluo che fa l\'attaccante','Alto solo 1,70m, disegnava le sue divise psichedeliche anni \'90 e spesso finiva le partite centravanti!','save','Jorge Campos Mexico goalkeeper striker neon jersey',
+        'Stilista delle proprie divise fluo ispirate al surf di Acapulco, segnò oltre 40 gol in carriera.',
+        ['A volte iniziava la partita in porta e nel secondo tempo si toglieva i guanti per andare a fare gol in attacco.','Disegnava personalmente le sue divise psichedeliche fluo diventate oggetti da collezione vintage.','Nonostante fosse alto solo 1,70m aveva un\'elevazione pazzesca da acrobata.'],
+        { skin:'#C99068', hair:'short', hairCol:'#141414', jersey:'#EC4899', stripe:'#FACC15', collar:'#06B6D4', acc:'gloves' }),
+
+      mkP('grobbelaar','Bruce Grobbelaar','Jungleman','🇿🇼 Zimbabwe','Mondo','cult','1973–2007','Portiere',[6,8,8,10,7,9],
+        '«Le mie gambe di spaghetti hanno ipnotizzato la Roma.»','Spaghetti Legs nella finale 1984','Ai rigori di Roma–Liverpool fa ondeggiare le gambe come spaghetti distraendo Conti e Graziani.','save','Bruce Grobbelaar spaghetti legs 1984 Liverpool Roma',
+        'Portiere acrobatico ed eccentrico del grande Liverpool anni \'80, capace di camminare sulle mani.',
+        ['Le sue "spaghetti legs" all\'Olimpico nel 1984 furono poi imitate da Jerzy Dudek nella finale di Istanbul 2005.','Durante le partite a volte faceva la verticale sulla linea di porta per divertire la Kop di Anfield.','Ha vinto 6 campionati inglesi e una Coppa dei Campioni diventando una leggenda di culto.'],
+        { skin:'#F3CCB0', hair:'curls', hairCol:'#3B281E', beard:'mustache', jersey:'#DC2626', stripe:'#FFFFFF', collar:'#FFFFFF', acc:'gloves' })
+    ];
+
+    // =========================================================================
+    // 3. QUIZ 6D (10 DOMANDE BILANCIATE PER FAR USCIRE LEGGENDE, CULT E BIDONI)
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      {
+        it: 'Come ti prepari alla partita più importante della stagione?',
+        en: 'How do you prepare for the biggest match of the season?',
+        opts: [
+          { e:'🏋️', it:'Dieta scientifica, crioterapia e allenamento maniacale.', en:'Scientific diet, cryotherapy and maniacal training.', v:[9,10,9,2,9,9] },
+          { e:'🚬', it:'Una sigaretta, un caffè corretto e zero stress.', en:'A cigarette, coffee and zero stress.', v:[7,6,6,9,6,8] },
+          { e:'🥂', it:'Esco comunque fino all\'alba: la notte mi ispira.', en:'Party till dawn anyway: the night inspires me.', v:[8,4,5,10,8,6] },
+          { e:'🛋️', it:'Fingo un piccolo fastidio muscolare e mi godo la panchina.', en:'Fake a slight muscle tweak and chill on the bench.', v:[3,2,4,10,6,3] }
+        ]
+      },
+      {
+        it: 'Un giornalista ti chiede perché non hai giocato bene. Rispondi:',
+        en: 'A journalist asks why you played poorly. You reply:',
+        opts: [
+          { e:'👑', it:'«I leoni non si paragonano agli esseri umani.»', en:'"Lions don\'t compare themselves to humans."', v:[8,8,9,9,10,7] },
+          { e:'🃏', it:'«Stavo solo riposando gli occhi, comunque sono un fenomeno.»', en:'"I was just resting my eyes, I\'m still a phenomenon."', v:[3,3,4,10,7,4] },
+          { e:'❤️', it:'«Chiedo scusa ai tifosi, domenica darò il doppio.»', en:'"Apologies to the fans, I\'ll give twice as much on Sunday."', v:[8,9,9,2,8,10] },
+          { e:'🔥', it:'«Il calcio è poesia, voi giornalisti guardate solo i numeri.»', en:'"Football is poetry, you only look at numbers."', v:[10,6,8,7,10,9] }
+        ]
+      },
+      {
+        it: 'Qual è la tua esultanza dopo un gol (o dopo un intervento epico)?',
+        en: 'What is your celebration after a goal (or an epic moment)?',
+        opts: [
+          { e:'🤖', it:'Ballo del robot, danza alla bandierina o imitazione del mister!', en:'Robot dance, corner flag dance or mocking the manager!', v:[7,7,7,9,8,9] },
+          { e:'🗿', it:'Resto fermo col colletto alzato o a muscoli tesi.', en:'Stand still with collar popped or flexing muscles.', v:[8,8,9,9,9,7] },
+          { e:'🤳', it:'Corro sotto la curva ad abbracciare la mia gente.', en:'Run to the stands to embrace my people.', v:[9,9,9,4,8,10] },
+          { e:'🤷', it:'Non esulto: un postino esulta quando consegna una lettera?', en:'No celebration: does a postman celebrate delivering mail?', v:[8,5,5,9,8,5] }
+        ]
+      },
+      {
+        it: 'Qual è il tuo superpotere segreto in campo?',
+        en: 'What is your secret superpower on the pitch?',
+        opts: [
+          { e:'🎩', it:'Tocco di palla celestiale, cucchiai e lanci di 50 metri.', en:'Heavenly touch, Panenkas and 50-meter passes.', v:[10,6,8,4,10,9] },
+          { e:'🛡️', it:'Contrasti durissimi, rimesse-missile o parate acrobatiche.', en:'Bone-crunching tackles, missile throws or acrobatic saves.', v:[5,10,8,7,6,9] },
+          { e:'😈', it:'Far perdere la testa agli avversari con provocazioni e finte.', en:'Driving opponents crazy with mind games and tricks.', v:[7,8,7,10,7,7] },
+          { e:'📞', it:'Convincere il presidente a farmi un contratto... senza sudare.', en:'Convincing the president to sign me... without sweating.', v:[2,2,5,10,6,3] }
+        ]
+      },
+      {
+        it: 'Il mister ti mette in panchina nel big match. Come reagisci?',
+        en: 'The coach benches you for the big match. Your reaction?',
+        opts: [
+          { e:'😴', it:'Mi metto comodo, chiudo gli occhi e faccio un pisolino.', en:'Get comfy, close my eyes and take a quick nap.', v:[3,3,3,10,5,4] },
+          { e:'🤬', it:'Gli dico in faccia che senza di me non si vince nulla.', en:'Tell him straight that without me we win nothing.', v:[7,9,9,9,7,8] },
+          { e:'🤝', it:'Incito i compagni e mi faccio trovare pronto appena mi chiama.', en:'Cheer the team on and stay ready the second he calls.', v:[8,9,9,2,8,10] },
+          { e:'✈️', it:'Chiedo un permesso per volare al Carnevale di Rio!', en:'Ask for leave to fly to Rio Carnival!', v:[8,4,5,10,8,6] }
+        ]
+      },
+      {
+        it: 'Cosa fai nel tempo libero lontano dal campo?',
+        en: 'What do you do in your free time off the pitch?',
+        opts: [
+          { e:'🎨', it:'Dipingo, suono la chitarra, leggo filosofia o faccio vino.', en:'Paint, play guitar, read philosophy or make wine.', v:[10,6,8,6,10,9] },
+          { e:'🎬', it:'Cinema, moda, rap, poker a Las Vegas o televisione.', en:'Movies, fashion, rap, Vegas poker or TV.', v:[6,6,7,9,9,6] },
+          { e:'🏥', it:'Aiuto la mia comunità, costruisco ospedali o alleno i ragazzi.', en:'Help my community, build hospitals or coach kids.', v:[8,9,10,3,8,10] },
+          { e:'🦜', it:'Porto a spasso animali assurdi o invento scherzi memorabili.', en:'Walk bizarre pets or pull unforgettable pranks.', v:[7,6,6,10,8,8] }
+        ]
+      },
+      {
+        it: 'Quanto conta lo stile (capelli, divisa, look) per te?',
+        en: 'How much does style (hair, kit, look) matter to you?',
+        opts: [
+          { e:'🌈', it:'Tantissimo! Treccine fluo, chioma afro, codino o maglie disegnate da me.', en:'A lot! Neon braids, afro, ponytail or self-designed kits.', v:[8,7,7,9,10,8] },
+          { e:'👔', it:'Eleganza sobria e classica: la classe non ha bisogno di urlare.', en:'Classic understated elegance: class doesn\'t need to shout.', v:[9,8,9,2,10,9] },
+          { e:'💪', it:'Zero fronzoli: maglietta sudata, calzettoni giù e via.', en:'Zero frills: sweaty shirt, socks down and go.', v:[6,10,8,5,5,10] },
+          { e:'🕶️', it:'Occhiali da sole anche al chiuso e autostima a 1000.', en:'Sunglasses indoors and 1000% self-confidence.', v:[5,5,6,10,9,5] }
+        ]
+      },
+      {
+        it: 'Ti offrono il doppio dello stipendio in un club rivale:',
+        en: 'A rival club offers you double your salary:',
+        opts: [
+          { e:'❤️', it:'Mai nella vita: la mia maglia e la mia città non hanno prezzo.', en:'Never: my shirt and my city are priceless.', v:[9,9,10,3,9,10] },
+          { e:'🚀', it:'Accetto se mi garantiscono di vincere trofei e fare la storia.', en:'Accept if they guarantee trophies and history.', v:[9,9,9,4,9,8] },
+          { e:'💼', it:'Firmo al volo, poi magari chiedo la clausola night-club.', en:'Sign right away, maybe adding a night-club clause.', v:[6,4,5,10,8,4] },
+          { e:'⚖️', it:'Se mi bloccano il trasferimento li porto in tribunale!', en:'If they block my transfer, I\'m taking them to court!', v:[6,8,7,8,6,8] }
+        ]
+      },
+      {
+        it: 'Come affronti un rigore decisivo al 90° minuto?',
+        en: 'How do you handle a decisive 90th-minute penalty?',
+        opts: [
+          { e:'🥄', it:'Cucchiaio morbido centrale per gelare lo stadio.', en:'Soft Panenka down the middle to freeze the stadium.', v:[10,6,8,7,10,8] },
+          { e:'💥', it:'Botta secca all\'incrocio da sfondare la rete.', en:'Thunderbolt into the top corner to tear the net.', v:[8,10,9,4,8,9] },
+          { e:'🍝', it:'Se sono in porta, faccio le "gambe di spaghetti" per ipnotizzare chi tira!', en:'If I\'m in goal, spaghetti legs to hypnotize the taker!', v:[6,8,8,10,7,9] },
+          { e:'😬', it:'Lo tiro comunque... anche se ne ho già sbagliati due oggi!', en:'I\'m taking it anyway... even if I already missed two today!', v:[5,8,6,10,5,8] }
+        ]
+      },
+      {
+        it: 'Come vuoi essere ricordato tra cinquant\'anni?',
+        en: 'How do you want to be remembered in fifty years?',
+        opts: [
+          { e:'🏆', it:'Come una leggenda immortale che ha cambiato il gioco.', en:'As an immortal legend who changed the game.', v:[10,9,10,3,10,10] },
+          { e:'🎭', it:'Come un personaggio cult irripetibile, amato nei bar sport.', en:'As an unrepeatable cult hero loved in every pub.', v:[8,8,7,9,8,9] },
+          { e:'🤡', it:'Come la storia più assurda e divertente mai successa nel calcio.', en:'As the funniest, wildest story ever in football.', v:[3,3,4,10,6,5] },
+          { e:'✊', it:'Come un ribelle libero che non si è mai piegato a nessuno.', en:'As a free rebel who never bowed to anyone.', v:[9,8,9,9,9,9] }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATO APPLICAZIONE
+    // =========================================================================
+    const state = {
+      route: 'home',
+      lang: 'it',
+      quizStep: 0,
+      quizAnswers: [],
+      quizResult: null,
+      search: '',
+      filterRegion: 'all',
+      filterCategory: 'all',
+      mobileFiltersOpen: false,
+      polaroid: {
+        playerId: 'maradona',
+        userName: '',
+        photoImg: null,
+        photoFilter: 'natural', // 'natural' | 'bw' | 'warm'
+        zoom: 1.0,
+        orientation: 'portrait', // 'portrait' | 'landscape'
+        theme: 'almanacco', // 'almanacco' | 'notte' | 'pop' | 'film'
+        verdictId: 'dribbles',
+        customVerdict: '',
+        matchPct: 94,
+        pickerSearch: ''
+      }
+    };
+
+    // =========================================================================
+    // 5. GENERATORI SVG: RITRATTO HD PERSONALIZZATO + GIOCATA (SOLO CARD/MODALE)
+    // =========================================================================
+    function buildPortraitSVG(p, size = 320) {
+      const av = p.av;
+      const catBg = {
+        leggenda: ['#FEF3C7', '#E2F2EE'],
+        cult:     ['#FCECE6', '#DBEAFE'],
+        bidone:   ['#F3E8FF', '#FEF3C7']
+      };
+      const [c1, c2] = catBg[p.category] || ['#F3EFE6', '#E8E0CF'];
+      const hc = av.hairCol;
+      let hBack = '', hFront = '';
+
+      if (av.hair === 'ponytail') {
+        hBack = `<path d="M128 118 Q156 132 146 170 Q138 158 130 144 Z" fill="${hc}"/><circle cx="132" cy="122" r="5" fill="#F59E0B"/>`;
+        hFront = `<path d="M62 96 Q64 50 100 48 Q136 50 138 96 Q126 70 100 68 Q74 70 62 96 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'afro') {
+        hBack = `<circle cx="100" cy="84" r="56" fill="${hc}"/><circle cx="60" cy="84" r="24" fill="${hc}"/><circle cx="140" cy="84" r="24" fill="${hc}"/><circle cx="78" cy="46" r="22" fill="${hc}"/><circle cx="122" cy="46" r="22" fill="${hc}"/>`;
+        hFront = `<path d="M64 78 Q100 58 136 78 Q128 66 100 64 Q72 66 64 78 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'greenbraids') {
+        hBack = `<path d="M72 54 Q62 28 76 22 Q86 36 84 54 Z M128 54 Q138 28 124 22 Q114 36 116 54 Z" fill="#10B981"/><circle cx="76" cy="24" r="5" fill="#FACC15"/><circle cx="124" cy="24" r="5" fill="#FACC15"/>`;
+        hFront = `<path d="M66 86 Q68 54 100 52 Q132 54 134 86 Q120 68 100 68 Q80 68 66 86 Z" fill="#141414"/>`;
+      } else if (av.hair === 'dreads') {
+        hBack = `<path d="M54 88 Q50 136 60 158 L70 154 L66 100 Z M146 88 Q150 136 140 158 L130 154 L134 100 Z" fill="${hc}"/>`;
+        hFront = `<path d="M60 92 Q64 46 100 44 Q136 46 140 92 Q126 68 100 66 Q74 68 60 92 Z" fill="${hc}"/><rect x="64" y="64" width="72" height="8" rx="4" fill="#FFFFFF"/>`;
+      } else if (av.hair === 'curls') {
+        hBack = `<circle cx="64" cy="96" r="18" fill="${hc}"/><circle cx="136" cy="96" r="18" fill="${hc}"/><circle cx="68" cy="116" r="15" fill="${hc}"/><circle cx="132" cy="116" r="15" fill="${hc}"/>`;
+        hFront = `<circle cx="72" cy="64" r="18" fill="${hc}"/><circle cx="100" cy="54" r="22" fill="${hc}"/><circle cx="128" cy="64" r="18" fill="${hc}"/><circle cx="85" cy="68" r="14" fill="${hc}"/><circle cx="115" cy="68" r="14" fill="${hc}"/>`;
+      } else if (av.hair === 'triangle2002') {
+        hFront = `<path d="M84 68 L100 50 L116 68 Q100 72 84 68 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'topknot') {
+        hBack = `<circle cx="100" cy="36" r="13" fill="${hc}"/>`;
+        hFront = `<path d="M64 90 Q66 52 100 48 Q134 52 136 90 Q124 68 100 66 Q76 68 64 90 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'mullet') {
+        hBack = `<path d="M56 96 Q50 144 64 162 L136 162 Q150 144 144 96 Z" fill="${hc}"/>`;
+        hFront = `<circle cx="74" cy="62" r="16" fill="${hc}"/><circle cx="100" cy="56" r="18" fill="${hc}"/><circle cx="126" cy="62" r="16" fill="${hc}"/>`;
+      } else if (av.hair === 'mohawk') {
+        hFront = `<path d="M90 66 L94 32 L106 32 L110 66 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'beatle') {
+        hBack = `<path d="M56 96 Q56 126 68 134 L132 134 Q144 126 144 96 Z" fill="${hc}"/>`;
+        hFront = `<path d="M58 94 Q60 46 100 46 Q140 46 142 94 Q120 74 100 78 Q80 74 58 94 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'headband') {
+        hBack = `<circle cx="66" cy="88" r="16" fill="${hc}"/><circle cx="134" cy="88" r="16" fill="${hc}"/>`;
+        hFront = `<circle cx="76" cy="60" r="16" fill="${hc}"/><circle cx="100" cy="52" r="20" fill="${hc}"/><circle cx="124" cy="60" r="16" fill="${hc}"/><rect x="64" y="68" width="72" height="9" rx="4" fill="#FFFFFF"/>`;
+      } else if (av.hair === 'long') {
+        hBack = `<path d="M58 88 Q54 138 66 152 L134 152 Q146 138 142 88 Z" fill="${hc}"/>`;
+        hFront = `<path d="M62 90 Q66 48 100 48 Q134 48 138 90 Q122 68 100 68 Q78 68 62 90 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'spiky') {
+        hFront = `<path d="M64 88 L72 50 L86 62 L100 40 L114 62 L128 50 L136 88 Q118 68 100 68 Q82 68 64 88 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'medium' || av.hair === 'classic') {
+        hFront = `<path d="M62 92 Q64 48 100 46 Q136 48 138 92 Q124 68 100 68 Q76 68 62 92 Z" fill="${hc}"/>`;
+      } else if (av.hair === 'short') {
+        hFront = `<path d="M65 86 Q68 52 100 50 Q132 52 135 86 Q122 68 100 68 Q78 68 65 86 Z" fill="${hc}"/>`;
+      }
+
+      let beard = '';
+      if (av.beard === 'full') beard = `<path d="M68 110 Q70 144 100 146 Q130 144 132 110 Q122 126 100 128 Q78 126 68 110 Z" fill="${hc}" opacity="0.88"/>`;
+      else if (av.beard === 'goatee') beard = `<path d="M88 126 Q100 144 112 126 Q100 132 88 126 Z" fill="${hc}" opacity="0.9"/>`;
+      else if (av.beard === 'mustache') beard = `<path d="M82 118 Q100 111 118 118 Q100 124 82 118 Z" fill="${hc}"/>`;
+      else if (av.beard === 'stubble') beard = `<path d="M72 114 Q76 138 100 140 Q124 138 128 114 Q118 126 100 128 Q82 126 72 114 Z" fill="${hc}" opacity="0.22"/>`;
+
+      const props = {
+        ballondor: `<g transform="translate(152,154)"><circle cx="14" cy="14" r="13" fill="#F59E0B" stroke="#B45309" stroke-width="2"/><path d="M8 10 L14 6 L20 10 L18 18 L10 18 Z" fill="#FDE68A" opacity="0.85"/></g>`,
+        crown: `<g transform="translate(148,154)"><path d="M4 22 L8 8 L16 15 L24 6 L28 22 Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.8"/></g>`,
+        cigar: `<g transform="translate(146,158)"><rect x="2" y="10" width="24" height="6" rx="3" fill="#78350F" transform="rotate(-18 14 13)"/><circle cx="25" cy="9" r="3" fill="#EF4444"/></g>`,
+        shades: `<g transform="translate(144,158)"><rect x="2" y="6" width="13" height="9" rx="3" fill="#0F172A"/><rect x="18" y="6" width="13" height="9" rx="3" fill="#0F172A"/><line x1="15" y1="9" x2="18" y2="9" stroke="#0F172A" stroke-width="2"/></g>`,
+        gloves: `<g transform="translate(148,152)"><rect x="6" y="8" width="18" height="20" rx="6" fill="#FFFFFF" stroke="#0F1B3D" stroke-width="2"/><rect x="6" y="22" width="18" height="6" rx="2" fill="#F59E0B"/></g>`,
+        boot: `<g transform="translate(146,158)"><path d="M4 16 L16 16 L24 10 L28 18 L4 20 Z" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/></g>`,
+        guitar: `<g transform="translate(148,152)"><circle cx="12" cy="20" r="8" fill="#B45309" stroke="#78350F" stroke-width="1.5"/><line x1="17" y1="15" x2="28" y2="4" stroke="#78350F" stroke-width="3"/></g>`,
+        whistle: `<g transform="translate(148,158)"><circle cx="12" cy="14" r="8" fill="#94A3B8" stroke="#334155" stroke-width="2"/><rect x="18" y="10" width="10" height="5" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="1.5"/></g>`,
+        wine: `<g transform="translate(152,150)"><path d="M8 6 L18 6 L16 16 Q13 20 10 16 Z" fill="#991B1B" stroke="#7F1D1D" stroke-width="1.5"/><line x1="13" y1="18" x2="13" y2="27" stroke="#475569" stroke-width="2"/><line x1="8" y1="27" x2="18" y2="27" stroke="#475569" stroke-width="2"/></g>`,
+        captain: `<rect x="44" y="174" width="20" height="9" rx="2" fill="#F59E0B"/>`
+      };
+
+      return `
+        <svg viewBox="0 0 200 200" width="${size}" height="${size}" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${p.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="200" height="200" fill="url(#bg-${p.id})"/>
+          <circle cx="100" cy="105" r="78" fill="#FFFFFF" opacity="0.38"/>
+          ${hBack}
+          <path d="M34 200 Q42 152 100 148 Q158 152 166 200 Z" fill="${av.jersey}"/>
+          ${av.stripe && av.stripe !== av.jersey ? `<rect x="74" y="150" width="12" height="50" fill="${av.stripe}" opacity="0.92"/><rect x="114" y="150" width="12" height="50" fill="${av.stripe}" opacity="0.92"/>` : ''}
+          <path d="M82 148 L100 164 L118 148 Z" fill="${av.collar || '#FFFFFF'}"/>
+          <rect x="88" y="130" width="24" height="24" rx="8" fill="${av.skin}"/>
+          <circle cx="64" cy="104" r="7" fill="${av.skin}"/>
+          <circle cx="136" cy="104" r="7" fill="${av.skin}"/>
+          <rect x="66" y="62" width="68" height="78" rx="32" fill="${av.skin}"/>
+          <circle cx="85" cy="98" r="3.6" fill="#0F1B3D"/>
+          <circle cx="115" cy="98" r="3.6" fill="#0F1B3D"/>
+          <path d="M77 89 Q85 86 92 89" stroke="${hc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M108 89 Q115 86 123 89" stroke="${hc}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M100 98 L98 110 L103 111" stroke="#0F1B3D" stroke-width="1.8" fill="none" opacity="0.35" stroke-linecap="round"/>
+          ${beard}
+          <path d="M88 120 Q100 129 112 120" stroke="#0F1B3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          ${hFront}
+          ${props[av.acc] || ''}
+        </svg>
+      `;
+    }
+
+    function buildPlaySVG(p, size = 240) {
+      const bg = p.category === 'leggenda' ? '#0F1B3D' : (p.category === 'cult' ? '#1B4332' : '#4C1D95');
+      const accent = p.category === 'leggenda' ? '#F59E0B' : (p.category === 'cult' ? '#34D399' : '#F472B6');
+      let traj = `<path d="M32 156 C66 130, 62 104, 102 92 C136 82, 134 62, 166 52" stroke="${accent}" stroke-width="3.5" stroke-dasharray="6 5" fill="none"/>`;
+      if (p.playType === 'banana') traj = `<path d="M38 156 Q168 128 154 48" stroke="${accent}" stroke-width="4" stroke-dasharray="7 5" fill="none"/>`;
+      else if (p.playType === 'panenka') traj = `<path d="M52 152 Q102 62 152 64" stroke="${accent}" stroke-width="3.5" stroke-dasharray="5 5" fill="none"/>`;
+      else if (p.playType === 'bicycle') traj = `<path d="M40 130 Q100 40 168 58" stroke="${accent}" stroke-width="3.5" stroke-dasharray="6 5" fill="none"/>`;
+      else if (p.playType === 'scorpion') traj = `<path d="M36 52 Q96 86 164 46" stroke="${accent}" stroke-width="3.5" stroke-dasharray="6 5" fill="none"/>`;
+
+      return `
+        <svg viewBox="0 0 200 200" width="${size}" height="${size}" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="200" fill="${bg}"/>
+          <rect x="14" y="14" width="172" height="172" rx="12" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.22"/>
+          <line x1="14" y1="100" x2="186" y2="100" stroke="#FFFFFF" stroke-width="1.5" opacity="0.2"/>
+          <circle cx="100" cy="100" r="24" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.2"/>
+          <rect x="136" y="34" width="42" height="32" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.55"/>
+          ${traj}
+          <g transform="translate(88,108)"><circle cx="4" cy="-22" r="7" fill="#FFFFFF"/><path d="M2 -14 L0 4 L-14 22 M0 4 L16 18 M2 -8 L16 -12" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+          <circle cx="158" cy="54" r="9" fill="#FFFFFF" stroke="${accent}" stroke-width="2.5"/>
+          <circle cx="158" cy="54" r="3" fill="#0F1B3D"/>
+        </svg>
+      `;
+    }
+
+    // Doppio Avatar Interattivo (usato SOLO in Card Almanacco & Modale, NON nella Polaroid)
+    function renderDualAvatar(p, uid, sizeClass = 'w-full aspect-square') {
+      return `
+        <div class="dual-avatar-box relative ${sizeClass} rounded-2xl overflow-hidden bg-ivory-100 border border-ivory-200 select-none group"
+             ontouchstart="daTouchStart(event, '${uid}')" ontouchend="daTouchEnd(event, '${uid}')">
+          <div class="dual-avatar-track h-full" id="da-track-${uid}">
+            <div class="dual-avatar-slide h-full relative">${buildPortraitSVG(p, 240)}</div>
+            <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+               class="dual-avatar-slide h-full relative block group/yt" title="${p.playTitle}">
+              ${buildPlaySVG(p, 240)}
+              <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold shadow-md whitespace-nowrap">
+                ▶ ${t('playLbl')} • YT ↗
+              </div>
+            </a>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); daSwitch('${uid}', 0)"
+            class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-stadium-900/65 text-white flex items-center justify-center text-sm font-bold opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity">‹</button>
+          <button type="button" onclick="event.stopPropagation(); daSwitch('${uid}', 1)"
+            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-stadium-900/65 text-white flex items-center justify-center text-sm font-bold opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity">›</button>
+          <div class="absolute top-2 left-2 flex gap-1 bg-stadium-900/65 backdrop-blur-sm p-0.5 rounded-full">
+            <button type="button" id="da-p0-${uid}" onclick="event.stopPropagation(); daSwitch('${uid}', 0)"
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory-50 text-stadium-900">${t('portraitLbl')}</button>
+            <button type="button" id="da-p1-${uid}" onclick="event.stopPropagation(); daSwitch('${uid}', 1)"
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white/85">${t('playLbl')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const daTouches = {};
+    function daTouchStart(e, uid) { daTouches[uid] = e.changedTouches[0].clientX; }
+    function daTouchEnd(e, uid) {
+      const sx = daTouches[uid];
+      if (typeof sx === 'number' && Math.abs(e.changedTouches[0].clientX - sx) > 35) {
+        daSwitch(uid, e.changedTouches[0].clientX < sx ? 1 : 0);
+      }
+      delete daTouches[uid];
+    }
+    function daSwitch(uid, idx) {
+      const tr = document.getElementById(`da-track-${uid}`);
+      const p0 = document.getElementById(`da-p0-${uid}`);
+      const p1 = document.getElementById(`da-p1-${uid}`);
+      if (!tr) return;
+      tr.style.transform = `translateX(${idx === 0 ? '0%' : '-50%'})`;
+      if (p0 && p1) {
+        p0.className = idx === 0 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory-50 text-stadium-900' : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-white/85';
+        p1.className = idx === 1 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-ivory-50 text-stadium-900' : 'px-2 py-0.5 rounded-full text-[10px] font-bold text-white/85';
+      }
+    }
+
+    // =========================================================================
+    // 6. SELETTORE LINGUA CON BANDIERINE SVG & NAVIGAZIONE
+    // =========================================================================
+    function renderLangSwitcher(large = false) {
+      const pad = large ? 'px-3.5 py-2 text-xs' : 'px-2.5 py-1.5 text-[11px]';
+      return `
+        <div class="inline-flex items-center p-1 rounded-full bg-stadium-900 shadow-sm border border-gold-500/40" role="group" aria-label="Language">
+          <button type="button" onclick="setLang('it')"
+            class="flex items-center gap-1.5 ${pad} rounded-full font-extrabold transition-all ${state.lang==='it' ? 'bg-ivory-50 text-stadium-900 shadow' : 'text-ivory-100/75 hover:text-white'}">
+            ${FLAG_IT}<span>IT</span>
+          </button>
+          <button type="button" onclick="setLang('en')"
+            class="flex items-center gap-1.5 ${pad} rounded-full font-extrabold transition-all ${state.lang==='en' ? 'bg-ivory-50 text-stadium-900 shadow' : 'text-ivory-100/75 hover:text-white'}">
+            ${FLAG_EN}<span>EN</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function setLang(lang) {
+      if (state.lang === lang) return;
+      state.lang = lang;
+      showToast(lang === 'it' ? 'Lingua impostata su Italiano 🇮🇹' : 'Language switched to English 🇬🇧');
+      renderChrome();
+      renderApp();
+    }
+
+    function navigate(route) {
+      state.route = route;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderChrome();
+      renderApp();
+    }
+
+    function renderChrome() {
+      document.getElementById('hdr-subtitle').textContent = t('subtitle');
+      document.getElementById('header-lang-switcher').innerHTML = renderLangSwitcher(false);
+      document.getElementById('modal-hdr-label').textContent = t('modalHdr');
+
+      const navItems = [
+        { id: 'home', icon: '🏟️', lbl: t('navHome') },
+        { id: 'quiz', icon: '⚡', lbl: t('navQuiz') },
+        { id: 'polaroid', icon: '📸', lbl: t('navPolaroid') },
+        { id: 'almanacco', icon: '📖', lbl: t('navAlmanac') }
+      ];
+      document.getElementById('desktop-nav').innerHTML = navItems.map(n => `
+        <button onclick="navigate('${n.id}')" class="px-4 py-2 rounded-xl text-sm transition-all ${state.route===n.id ? 'font-bold bg-stadium-900 text-ivory-50 shadow-sm' : 'font-semibold text-stadium-900/75 hover:bg-ivory-200/70'}">
+          ${n.id==='polaroid' ? '📸 ' : ''}${n.lbl}
+        </button>
+      `).join('');
+
+      document.getElementById('mobile-nav').innerHTML = `
+        <div class="grid grid-cols-4 h-16 px-2">
+          ${navItems.map(n => `
+            <button onclick="navigate('${n.id}')" class="flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${state.route===n.id ? 'font-extrabold text-stadium-900' : 'font-semibold text-stadium-900/50'}">
+              <span class="text-lg">${n.icon}</span><span>${n.lbl}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('app-footer').innerHTML = `
+        <p class="font-editorial text-sm text-stadium-900/80 mb-1">${t('footerLine1')}</p>
+        <p>${t('footerLine2')}</p>
+      `;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'animate-fade-in pointer-events-auto bg-stadium-900 text-ivory-50 px-4 py-2.5 rounded-2xl shadow-xl border border-gold-500/30 text-xs sm:text-sm font-semibold flex items-center gap-2';
+      el.innerHTML = `<span class="text-gold-200">⚽</span><span>${msg}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2500);
+    }
+
+    // =========================================================================
+    // 7. RENDERING VISTE (HOME, QUIZ, ALMANACCO, POLAROID)
+    // =========================================================================
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      if (state.route === 'home') root.innerHTML = renderHomeView();
+      else if (state.route === 'quiz') {
+        root.innerHTML = renderQuizView();
+        if (state.quizResult) schedulePolaroidDraw();
+      } else if (state.route === 'polaroid') {
+        root.innerHTML = renderPolaroidView(false);
+        schedulePolaroidDraw();
+      } else if (state.route === 'almanacco') root.innerHTML = renderAlmanaccoView();
+    }
+
+    function catBadgeHTML(cat) {
+      const styles = {
+        leggenda: 'bg-gold-200/80 text-stadium-900',
+        cult: 'bg-pitch-100 text-pitch-900',
+        bidone: 'bg-purple-100 text-purple-900'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${styles[cat]}">${t('catBadge')[cat]}</span>`;
+    }
+
+    function renderPlayerCard(p, uid) {
+      return `
+        <article onclick="openPlayerModal('${p.id}')" class="cursor-pointer bg-white/85 hover:bg-white rounded-3xl p-4 border border-ivory-200 shadow-sm hover:shadow-md transition-all flex flex-col gap-3 group">
+          ${renderDualAvatar(p, uid, 'w-full aspect-square')}
+          <div class="space-y-1.5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-stadium-900/60 truncate">${p.nation}</span>
+              ${catBadgeHTML(p.category)}
+            </div>
+            <h3 class="font-editorial font-bold text-lg text-stadium-900 leading-tight group-hover:text-stadium-700">${p.name}</h3>
+            <div class="text-xs font-semibold text-gold-700">«${p.nickname}»</div>
+            <p class="text-xs text-stadium-900/70 line-clamp-2 pt-0.5">${p.offPitch}</p>
+            <div class="mt-auto pt-2.5 border-t border-ivory-200/80 flex items-center justify-between text-[11px] font-semibold text-pitch-700">
+              <span class="truncate pr-2">⚽ ${p.playTitle}</span>
+              <span class="shrink-0 text-stadium-900/50">${t('cardLink')}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeView() {
+      const featIds = ['maradona', 'baggio', 'balotelli', 'alidia', 'kaiser', 'taribowest'];
+      const feat = featIds.map(id => PLAYERS.find(p => p.id === id)).filter(Boolean);
+      return `
+        <div class="space-y-10 animate-fade-in">
+          <section class="relative overflow-hidden rounded-3xl bg-stadium-900 text-ivory-50 p-6 sm:p-10 md:p-12 shadow-xl border border-stadium-800">
+            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-gold-500/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-pitch-700/25 blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-3xl space-y-5">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-gold-200 text-xs font-bold uppercase tracking-wide">
+                <span>🏟️</span> ${t('heroBadge')}
+              </div>
+              <h1 class="font-editorial text-3xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight">
+                ${t('heroTitle1')}<br/><span class="text-gold-200 italic">${t('heroTitle2')}</span>
+              </h1>
+              <p class="text-ivory-100/80 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl">${t('heroDesc')}</p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="startQuizFresh()" class="px-6 py-3.5 rounded-2xl bg-gold-500 hover:bg-gold-200 text-stadium-900 font-extrabold text-sm sm:text-base shadow-lg transition-all active:scale-95">${t('ctaQuiz')}</button>
+                <button onclick="navigate('polaroid')" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-ivory-50 border border-white/20 font-bold text-sm sm:text-base transition-all">${t('ctaPolaroid')}</button>
+                <button onclick="navigate('almanacco')" class="px-5 py-3.5 rounded-2xl bg-pitch-700/85 hover:bg-pitch-700 text-ivory-50 font-bold text-sm sm:text-base transition-all">${t('ctaAlmanac')}</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-3xl bg-ivory-100/90 border border-ivory-200 space-y-1.5">
+              <div class="text-2xl">🧠</div>
+              <h3 class="font-editorial font-bold text-lg">${t('feat1T')}</h3>
+              <p class="text-xs sm:text-sm text-stadium-900/70">${t('feat1D')}</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-ivory-100/90 border border-ivory-200 space-y-1.5">
+              <div class="text-2xl">▶</div>
+              <h3 class="font-editorial font-bold text-lg">${t('feat2T')}</h3>
+              <p class="text-xs sm:text-sm text-stadium-900/70">${t('feat2D')}</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-ivory-100/90 border border-ivory-200 space-y-1.5">
+              <div class="text-2xl">📸</div>
+              <h3 class="font-editorial font-bold text-lg">${t('feat3T')}</h3>
+              <p class="text-xs sm:text-sm text-stadium-900/70">${t('feat3D')}</p>
+            </div>
+          </section>
+
+          <section class="space-y-4">
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-bold">${t('featuredTitle')}</h2>
+                <p class="text-xs sm:text-sm text-stadium-900/65">${t('featuredSub')}</p>
+              </div>
+              <button onclick="navigate('almanacco')" class="text-xs sm:text-sm font-bold text-pitch-700 hover:underline">${t('seeAll')}</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${feat.map(p => renderPlayerCard(p, 'home-' + p.id)).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------- QUIZ 6D --------------------
+    function startQuizFresh() {
+      state.quizStep = 0; state.quizAnswers = []; state.quizResult = null;
+      navigate('quiz');
+    }
+    function answerQuiz(idx) {
+      state.quizAnswers[state.quizStep] = QUIZ_QUESTIONS[state.quizStep].opts[idx].v;
+      if (state.quizStep < QUIZ_QUESTIONS.length - 1) { state.quizStep++; renderApp(); }
+      else { computeQuizResult(); renderApp(); schedulePolaroidDraw(); }
+    }
+    function prevQuizStep() { if (state.quizStep > 0) { state.quizStep--; renderApp(); } }
+
+    function computeQuizResult() {
+      const uVec = [0,0,0,0,0,0];
+      state.quizAnswers.forEach(v => { for (let i=0;i<6;i++) uVec[i] += v[i]; });
+      for (let i=0;i<6;i++) uVec[i] = +(uVec[i] / state.quizAnswers.length).toFixed(1);
+
+      const maxD = Math.sqrt(6 * 81);
+      const ranked = PLAYERS.map(p => {
+        let sq = 0;
+        for (let i=0;i<6;i++) sq += Math.pow(uVec[i] - p.vec[i], 2);
+        const dist = Math.sqrt(sq);
+        const pct = Math.max(58, Math.min(99, Math.round((1 - dist / maxD) * 100 + 8)));
+        return { player: p, pct, dist };
+      }).sort((a,b) => a.dist - b.dist);
+
+      state.quizResult = { uVec, top3: ranked.slice(0, 3) };
+      state.polaroid.playerId = ranked[0].player.id;
+      state.polaroid.matchPct = ranked[0].pct;
+      state.polaroid.verdictId = ranked[0].player.category === 'bidone' ? 'fakes' : (ranked[0].player.category === 'cult' ? 'wild' : 'charms');
+    }
+
+    function renderQuizView() {
+      if (state.quizResult) return renderQuizResultView();
+      const q = QUIZ_QUESTIONS[state.quizStep];
+      const prog = Math.round(((state.quizStep + 1) / QUIZ_QUESTIONS.length) * 100);
+      return `
+        <div class="max-w-2xl mx-auto space-y-6 animate-fade-in">
+          <div class="flex items-center justify-between text-xs font-bold text-stadium-900/65">
+            <span>${t('quizQ')} ${state.quizStep + 1} ${t('quizOf')} ${QUIZ_QUESTIONS.length}</span>
+            <span>${prog}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-ivory-200 rounded-full overflow-hidden">
+            <div class="h-full bg-stadium-900 rounded-full transition-all duration-300" style="width:${prog}%"></div>
+          </div>
+          <div class="bg-white/90 rounded-3xl p-6 sm:p-8 border border-ivory-200 shadow-sm space-y-6">
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold leading-snug">${q[state.lang]}</h2>
+            <div class="grid grid-cols-1 gap-3">
+              ${q.opts.map((o, idx) => `
+                <button onclick="answerQuiz(${idx})"
+                  class="text-left p-4 rounded-2xl bg-ivory-50 hover:bg-gold-200/35 border border-ivory-200 hover:border-gold-500 transition-all flex items-start gap-3.5 group active:scale-[0.99]">
+                  <span class="w-10 h-10 rounded-xl bg-white border border-ivory-200 flex items-center justify-center text-xl shrink-0">${o.e}</span>
+                  <span class="text-sm sm:text-base font-semibold pt-1">${o[state.lang]}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <button onclick="prevQuizStep()" ${state.quizStep===0?'disabled':''} class="text-xs font-bold text-stadium-900/60 hover:text-stadium-900 disabled:opacity-30">${t('back')}</button>
+              <button onclick="startQuizFresh()" class="text-xs font-bold text-cardred-700 hover:underline">${t('restart')}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizResultView() {
+      const { uVec, top3 } = state.quizResult;
+      const best = top3[0], p = best.player;
+      const dims = t('dims');
+      return `
+        <div class="space-y-8 animate-fade-in">
+          <section class="bg-white/95 rounded-3xl p-6 sm:p-8 border border-ivory-200 shadow-lg space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="px-3.5 py-1.5 rounded-full bg-gold-200 text-stadium-900 text-xs font-extrabold uppercase tracking-wider">${t('matchTitle')} ${best.pct}%</span>
+              <button onclick="startQuizFresh()" class="text-xs font-bold text-stadium-900/65 hover:text-stadium-900 underline">${t('repeatQuiz')}</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+              <div class="md:col-span-5">${renderDualAvatar(p, 'qbest-' + p.id, 'w-full aspect-square max-w-sm mx-auto')}</div>
+              <div class="md:col-span-7 space-y-4">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-stadium-900/60">
+                    <span>${p.nation} • ${p.role} • ${p.years}</span>
+                    ${catBadgeHTML(p.category)}
+                  </div>
+                  <h2 class="font-editorial text-3xl sm:text-4xl font-extrabold mt-1">${p.name}</h2>
+                  <div class="text-base font-bold text-gold-700">«${p.nickname}»</div>
+                </div>
+                <p class="text-sm text-stadium-900/80 leading-relaxed">${p.offPitch}</p>
+                <blockquote class="border-l-4 border-gold-500 pl-4 py-1 font-editorial italic text-base">${p.quote}</blockquote>
+                <div class="flex flex-wrap gap-2.5">
+                  <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold">${t('watchYt')}</a>
+                  <button onclick="openPlayerModal('${p.id}')" class="px-4 py-2.5 rounded-xl bg-stadium-900 hover:bg-stadium-800 text-ivory-50 text-xs sm:text-sm font-bold">${t('readAnecdotes')}</button>
+                </div>
+              </div>
+            </div>
+            <div class="pt-5 border-t border-ivory-200 space-y-3">
+              <h3 class="font-editorial font-bold text-lg">${t('compareTitle')} ${p.name}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${dims.map((d, i) => `
+                  <div class="bg-ivory-50 rounded-2xl p-3 border border-ivory-200 space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold"><span>${d}</span><span class="text-stadium-900/60">${uVec[i]} / ${p.vec[i]}</span></div>
+                    <div class="h-1.5 bg-ivory-200 rounded-full overflow-hidden"><div class="h-full bg-pitch-700 rounded-full" style="width:${uVec[i]*10}%"></div></div>
+                    <div class="h-1.5 bg-ivory-200 rounded-full overflow-hidden"><div class="h-full bg-gold-500 rounded-full" style="width:${p.vec[i]*10}%"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="pt-5 border-t border-ivory-200 space-y-3">
+              <h3 class="font-editorial font-bold text-lg">${t('podiumTitle')}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${top3.slice(1).map((item, idx) => `
+                  <div onclick="openPlayerModal('${item.player.id}')" class="cursor-pointer flex items-center gap-3.5 p-3.5 rounded-2xl bg-ivory-50 hover:bg-ivory-100 border border-ivory-200">
+                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-ivory-200">${buildPortraitSVG(item.player, 64)}</div>
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-extrabold text-pitch-700">#${idx+2} • ${item.pct}%</div>
+                      <div class="font-editorial font-bold text-base truncate">${item.player.name}</div>
+                      <div class="text-xs text-stadium-900/65 truncate">«${item.player.nickname}»</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+          <section class="space-y-4">${renderPolaroidView(true)}</section>
+        </div>
+      `;
+    }
+
+    // -------------------- ALMANACCO (80 PROFILI) --------------------
+    function getFilteredPlayers() {
+      const q = state.search.trim().toLowerCase();
+      return PLAYERS.filter(p => {
+        if (state.filterRegion !== 'all' && p.region !== state.filterRegion) return false;
+        if (state.filterCategory !== 'all' && p.category !== state.filterCategory) return false;
+        if (q) {
+          const hay = [p.name, p.nickname, p.nation, p.role, p.playTitle, p.offPitch, ...p.anecdotes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAlmanaccoView() {
+      const list = getFilteredPlayers();
+      const regs = ['all', 'Italia', 'Europa', 'Sudamerica', 'Mondo'];
+      const cats = ['all', 'leggenda', 'cult', 'bidone'];
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold">${t('almanacTitle')}</h1>
+              <p class="text-sm text-stadium-900/65">${t('almanacSub')}</p>
+            </div>
+            <button onclick="state.mobileFiltersOpen=!state.mobileFiltersOpen; renderApp()"
+              class="md:hidden self-start px-3.5 py-2 rounded-xl bg-ivory-100 border border-ivory-200 text-xs font-bold">
+              🎛️ Filtri ${state.mobileFiltersOpen ? '▲' : '▼'}
+            </button>
+          </div>
+
+          <div class="bg-white/90 rounded-3xl p-4 sm:p-5 border border-ivory-200 shadow-sm space-y-4">
+            <input type="text" value="${state.search.replace(/"/g, '&quot;')}"
+              oninput="state.search=this.value; updateAlmanacGrid()"
+              placeholder="${t('searchPh')}"
+              class="w-full px-4 py-3 rounded-2xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"/>
+            <div class="${state.mobileFiltersOpen ? 'block' : 'hidden'} md:block space-y-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${cats.map(c => `
+                  <button onclick="state.filterCategory='${c}'; renderApp()"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${state.filterCategory===c ? 'bg-pitch-700 text-white shadow-sm' : 'bg-ivory-100 text-stadium-900/75 hover:bg-ivory-200'}">${t('cats')[c]}</button>
+                `).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${regs.map(r => `
+                  <button onclick="state.filterRegion='${r}'; renderApp()"
+                    class="px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${state.filterRegion===r ? 'bg-stadium-900 text-ivory-50' : 'bg-ivory-100 text-stadium-900/75 hover:bg-ivory-200'}">${t('regions')[r]}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="almanac-grid">${renderAlmanacGridHTML(list)}</div>
+        </div>
+      `;
+    }
+
+    function updateAlmanacGrid() {
+      const el = document.getElementById('almanac-grid');
+      if (el) el.innerHTML = renderAlmanacGridHTML(getFilteredPlayers());
+    }
+
+    function renderAlmanacGridHTML(list) {
+      if (!list.length) {
+        return `<div class="text-center py-14 bg-ivory-100/70 rounded-3xl border border-ivory-200"><div class="text-3xl mb-2">⚽</div><p class="font-editorial font-bold text-lg">${t('noResults')}</p><p class="text-xs text-stadium-900/60 mt-1">${t('noResultsSub')}</p></div>`;
+      }
+      return `
+        <div class="text-xs font-extrabold text-stadium-900/55 mb-3 uppercase tracking-wider">${list.length} ${t('profilesCount')}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${list.map(p => renderPlayerCard(p, 'alm-' + p.id)).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODALE DETTAGLIO CALCIATORE
+    // =========================================================================
+    function openPlayerModal(id) {
+      const p = PLAYERS.find(x => x.id === id);
+      if (!p) return;
+      const dims = t('dims');
+      document.getElementById('player-modal-content').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+          <div class="sm:col-span-5">${renderDualAvatar(p, 'mod-' + p.id, 'w-full aspect-square max-w-xs mx-auto')}</div>
+          <div class="sm:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-ivory-200/80">${p.nation}</span>
+              ${catBadgeHTML(p.category)}
+            </div>
+            <div>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold leading-tight">${p.name}</h2>
+              <div class="text-base font-bold text-gold-700">«${p.nickname}»</div>
+            </div>
+            <div class="text-xs text-stadium-900/70"><strong>${p.role}</strong> • ${p.years}</div>
+            <blockquote class="border-l-4 border-gold-500 pl-3 py-0.5 font-editorial italic text-sm sm:text-base">${p.quote}</blockquote>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-stadium-900 text-ivory-50 p-5 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-gold-200">${t('playBoxTitle')}</div>
+          <h3 class="font-editorial text-xl font-bold">${p.playTitle}</h3>
+          <p class="text-xs sm:text-sm text-ivory-100/85">${p.playDesc}</p>
+          <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold shadow-md">${t('watchYt')}</a>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-editorial text-xl font-bold">${t('offPitchTitle')}</h3>
+          <p class="text-sm text-stadium-900/80 leading-relaxed">${p.offPitch}</p>
+        </div>
+        <div class="space-y-2.5">
+          <h3 class="font-editorial text-xl font-bold">${t('anecdotesTitle')}</h3>
+          ${p.anecdotes.map((a, i) => `
+            <div class="p-3.5 rounded-2xl bg-white border border-ivory-200 flex gap-3 items-start">
+              <span class="w-6 h-6 rounded-full bg-gold-200 text-stadium-900 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i+1}</span>
+              <p class="text-xs sm:text-sm text-stadium-900/85 leading-relaxed">${a}</p>
+            </div>
+          `).join('')}
+        </div>
+        <div class="space-y-2">
+          <h3 class="font-editorial text-lg font-bold">${t('profile6d')}</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${dims.map((d, i) => `
+              <div class="p-2.5 rounded-xl bg-ivory-100/80 border border-ivory-200">
+                <div class="flex justify-between text-xs font-bold mb-1"><span>${d}</span><span>${p.vec[i]}/10</span></div>
+                <div class="h-1.5 bg-ivory-200 rounded-full overflow-hidden"><div class="h-full bg-stadium-900 rounded-full" style="width:${p.vec[i]*10}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <button onclick="openPolaroidWithPlayer('${p.id}')" class="w-full py-3.5 rounded-2xl bg-gold-500 hover:bg-gold-200 text-stadium-900 font-extrabold text-sm sm:text-base shadow-md">
+          ${t('ctaModalPol')} ${p.name}
+        </button>
+      `;
+      const m = document.getElementById('player-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePlayerModal() {
+      const m = document.getElementById('player-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    function closeModalOnBackdrop(e) { if (e.target.id === 'player-modal') closePlayerModal(); }
+    function openPolaroidWithPlayer(id) {
+      state.polaroid.playerId = id;
+      closePlayerModal();
+      navigate('polaroid');
+    }
+
+    // =========================================================================
+    // 9. STUDIO POLAROID DA COLLEZIONE (SENZA GIOCATA • 4 TEMI • CANVAS HD)
+    // =========================================================================
+    const POL_THEMES = [
+      { id: 'almanacco', name: 'Almanacco Oro', sw: 'linear-gradient(135deg,#FAF8F3 45%,#B45309 45%,#1B4332 100%)' },
+      { id: 'notte',     name: 'Notte Europea', sw: 'linear-gradient(135deg,#0B1437 50%,#06B6D4 50%,#F59E0B 100%)' },
+      { id: 'pop',       name: 'Pop Poster',    sw: 'linear-gradient(135deg,#FEF3C7 45%,#E11D48 45%,#2563EB 100%)' },
+      { id: 'film',      name: 'Pellicola 35mm',sw: 'linear-gradient(135deg,#1C1917 45%,#F59E0B 45%,#FAF5E8 100%)' }
+    ];
+
+    function renderPolaroidView(embedded = false) {
+      const pol = state.polaroid;
+      const filtered = PLAYERS.filter(x => (x.name + ' ' + x.nickname).toLowerCase().includes(pol.pickerSearch.toLowerCase()));
+      return `
+        <div class="space-y-6 animate-fade-in">
+          ${!embedded ? `
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold">${t('polTitle')}</h1>
+                <p class="text-sm text-stadium-900/65">${t('polSub')}</p>
+              </div>
+              <div>${renderLangSwitcher(true)}</div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Controlli -->
+            <div class="lg:col-span-5 bg-white/92 rounded-3xl p-5 border border-ivory-200 shadow-sm space-y-5">
+              <!-- 1. Picker 80 Calciatori -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-extrabold uppercase text-stadium-900/70">${t('polStep1')}</label>
+                  <button onclick="randomPolaroidPlayer()" class="text-xs font-bold text-pitch-700 hover:underline">${t('polRandom')}</button>
+                </div>
+                <input type="text" value="${pol.pickerSearch.replace(/"/g, '&quot;')}"
+                  oninput="state.polaroid.pickerSearch=this.value; updatePolaroidPicker()"
+                  placeholder="${t('polSearchPh')}"
+                  class="w-full px-3.5 py-2 rounded-xl bg-ivory-50 border border-ivory-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500"/>
+                <div id="pol-picker-box" class="max-h-36 overflow-y-auto grid grid-cols-2 gap-1.5 pr-1">
+                  ${renderPolPickerBtns(filtered)}
+                </div>
+              </div>
+
+              <!-- 2. Nome & Foto Utente -->
+              <div class="space-y-2.5">
+                <label class="text-xs font-extrabold uppercase text-stadium-900/70">${t('polStep2')}</label>
+                <input type="text" value="${pol.userName.replace(/"/g, '&quot;')}"
+                  oninput="state.polaroid.userName=this.value; schedulePolaroidDraw()"
+                  placeholder="${t('polNamePh')}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"/>
+                <div class="flex gap-2">
+                  <label class="flex-1 cursor-pointer text-center py-2.5 px-3 rounded-xl bg-stadium-900 hover:bg-stadium-800 text-ivory-50 text-xs font-bold">
+                    ${pol.photoImg ? t('polChange') : t('polUpload')}
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePolaroidUpload(event)"/>
+                  </label>
+                  ${pol.photoImg ? `<button onclick="state.polaroid.photoImg=null; renderApp()" class="px-3 py-2.5 rounded-xl bg-cardred-100 text-cardred-700 text-xs font-bold">${t('polRemove')}</button>` : ''}
+                </div>
+                ${pol.photoImg ? `
+                  <div class="grid grid-cols-3 gap-1.5 pt-1">
+                    ${['natural','bw','warm'].map(f => `
+                      <button onclick="state.polaroid.photoFilter='${f}'; renderApp()"
+                        class="py-1.5 rounded-lg text-[11px] font-bold border ${pol.photoFilter===f ? 'bg-stadium-900 text-white border-stadium-900' : 'bg-ivory-50 text-stadium-900 border-ivory-200'}">${t('polFilters')[f]}</button>
+                    `).join('')}
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-bold text-stadium-900/60"><span>${t('polZoom')}</span><span>${Math.round(pol.zoom*100)}%</span></div>
+                    <input type="range" min="1" max="1.6" step="0.05" value="${pol.zoom}" oninput="state.polaroid.zoom=+this.value; schedulePolaroidDraw()" class="w-full accent-stadium-900"/>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Orientamento -->
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="state.polaroid.orientation='portrait'; renderApp()" class="py-2 rounded-xl text-xs font-bold border ${pol.orientation==='portrait' ? 'bg-stadium-900 text-white border-stadium-900' : 'bg-ivory-50 border-ivory-200'}">📱 ${t('polVert')}</button>
+                <button onclick="state.polaroid.orientation='landscape'; renderApp()" class="py-2 rounded-xl text-xs font-bold border ${pol.orientation==='landscape' ? 'bg-stadium-900 text-white border-stadium-900' : 'bg-ivory-50 border-ivory-200'}">🖼️ ${t('polHoriz')}</button>
+              </div>
+
+              <!-- 3. 4 Temi Grafici con Swatch -->
+              <div class="space-y-2">
+                <label class="text-xs font-extrabold uppercase text-stadium-900/70">${t('polStep3')}</label>
+                <div class="grid grid-cols-2 gap-2">
+                  ${POL_THEMES.map(th => `
+                    <button onclick="state.polaroid.theme='${th.id}'; renderApp()"
+                      class="flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all ${pol.theme===th.id ? 'bg-stadium-900 text-ivory-50 border-stadium-900 shadow-sm' : 'bg-ivory-50 text-stadium-900 border-ivory-200 hover:bg-ivory-100'}">
+                      <span class="w-6 h-6 rounded-full shrink-0 border border-white/50 shadow-inner" style="background:${th.sw}"></span>
+                      <span class="text-xs font-bold truncate">${th.name}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 4. Verdetto & Lingua -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-extrabold uppercase text-stadium-900/70">${t('polStep4')}</label>
+                  ${renderLangSwitcher(false)}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${VERDICTS.map(v => `
+                    <button onclick="state.polaroid.verdictId='${v.id}'; state.polaroid.customVerdict=''; renderApp()"
+                      class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${!pol.customVerdict && pol.verdictId===v.id ? 'bg-gold-500 text-stadium-900' : 'bg-ivory-100 text-stadium-900/75'}">${v.emoji} ${v[state.lang]}</button>
+                  `).join('')}
+                </div>
+                <input type="text" value="${pol.customVerdict.replace(/"/g, '&quot;')}"
+                  oninput="state.polaroid.customVerdict=this.value; schedulePolaroidDraw()"
+                  placeholder="${t('polCustomPh')}"
+                  class="w-full px-3 py-2 rounded-xl bg-ivory-50 border border-ivory-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500"/>
+              </div>
+            </div>
+
+            <!-- Anteprima Canvas HD (WYSIWYG) -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-ivory-200/60 rounded-3xl p-4 sm:p-6 border border-ivory-200 flex items-center justify-center">
+                <canvas id="polaroid-canvas" class="max-w-full max-h-[75vh] w-auto h-auto rounded-2xl shadow-2xl"></canvas>
+              </div>
+              <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="downloadPolaroid()" class="px-6 py-3.5 rounded-2xl bg-stadium-900 hover:bg-stadium-800 text-ivory-50 font-extrabold text-sm shadow-lg active:scale-95">${t('polDownload')}</button>
+                <button onclick="sharePolaroid()" class="px-6 py-3.5 rounded-2xl bg-gold-500 hover:bg-gold-200 text-stadium-900 font-extrabold text-sm shadow-lg active:scale-95">${t('polShare')}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPolPickerBtns(list) {
+      return list.map(x => `
+        <button onclick="selectPolPlayer('${x.id}')"
+          class="text-left px-2.5 py-1.5 rounded-xl text-xs font-bold truncate border ${state.polaroid.playerId===x.id ? 'bg-stadium-900 text-ivory-50 border-stadium-900' : 'bg-ivory-50 text-stadium-900 border-ivory-200 hover:bg-ivory-100'}">
+          ${x.name}
+        </button>
+      `).join('');
+    }
+    function updatePolaroidPicker() {
+      const box = document.getElementById('pol-picker-box');
+      if (!box) return;
+      const list = PLAYERS.filter(x => (x.name + ' ' + x.nickname).toLowerCase().includes(state.polaroid.pickerSearch.toLowerCase()));
+      box.innerHTML = renderPolPickerBtns(list);
+    }
+    function selectPolPlayer(id) {
+      state.polaroid.playerId = id;
+      state.polaroid.matchPct = 82 + (PLAYERS.findIndex(x=>x.id===id) % 17);
+      renderApp();
+    }
+    function randomPolaroidPlayer() {
+      const rnd = PLAYERS[Math.floor(Math.random() * PLAYERS.length)];
+      selectPolPlayer(rnd.id);
+      showToast(`🎲 ${rnd.name}!`);
+    }
+    function handlePolaroidUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => { state.polaroid.photoImg = img; renderApp(); };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    let drawTimer = null;
+    function schedulePolaroidDraw() {
+      clearTimeout(drawTimer);
+      drawTimer = setTimeout(() => {
+        document.fonts.ready.then(drawPolaroidCanvas);
+      }, 30);
+    }
+
+    function svgToImage(svgStr) {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr.trim());
+      });
+    }
+
+    async function drawPolaroidCanvas() {
+      const canvas = document.getElementById('polaroid-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const pol = state.polaroid;
+      const pIdx = Math.max(0, PLAYERS.findIndex(x => x.id === pol.playerId));
+      const p = PLAYERS[pIdx] || PLAYERS[0];
+      const isLand = pol.orientation === 'landscape';
+      const W = isLand ? 1440 : 1080;
+      const H = isLand ? 1080 : 1350;
+      canvas.width = W; canvas.height = H;
+
+      const portraitImg = await svgToImage(buildPortraitSVG(p, 520));
+
+      // Palette 4 Temi da Collezione
+      const T = {
+        almanacco: { outer:'#F2ECE1', card:'#FFFDF9', ink:'#0F1B3D', muted:'#5A6275', gold:'#B45309', accent:'#1B4332', splitBg:'#E8DFCE', badge1:'#FDE68A', badge2:'#B45309', badgeInk:'#0F1B3D' },
+        notte:     { outer:'#070D1F', card:'#0F1B3D', ink:'#FAF8F3', muted:'#94A3B8', gold:'#F59E0B', accent:'#06B6D4', splitBg:'#162654', badge1:'#06B6D4', badge2:'#F59E0B', badgeInk:'#070D1F' },
+        pop:       { outer:'#FEF08A', card:'#FFFBEB', ink:'#0F1B3D', muted:'#334155', gold:'#E11D48', accent:'#2563EB', splitBg:'#FEE2E2', badge1:'#E11D48', badge2:'#F59E0B', badgeInk:'#FFFFFF' },
+        film:      { outer:'#1C1917', card:'#FAF5E8', ink:'#1C1917', muted:'#57534E', gold:'#D97706', accent:'#EA580C', splitBg:'#292524', badge1:'#F59E0B', badge2:'#EA580C', badgeInk:'#1C1917' }
+      }[pol.theme];
+
+      // 1. Sfondo esterno
+      ctx.fillStyle = T.outer;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorazioni tema sullo sfondo
+      if (pol.theme === 'notte') {
+        const g1 = ctx.createRadialGradient(W*0.2, 0, 20, W*0.2, 0, W*0.7);
+        g1.addColorStop(0, 'rgba(6,182,212,0.35)'); g1.addColorStop(1, 'transparent');
+        ctx.fillStyle = g1; ctx.fillRect(0,0,W,H);
+        const g2 = ctx.createRadialGradient(W*0.8, 0, 20, W*0.8, 0, W*0.7);
+        g2.addColorStop(0, 'rgba(245,158,11,0.28)'); g2.addColorStop(1, 'transparent');
+        ctx.fillStyle = g2; ctx.fillRect(0,0,W,H);
+      } else if (pol.theme === 'pop') {
+        ctx.fillStyle = 'rgba(37,99,235,0.14)';
+        for (let x=20; x<W; x+=34) for (let y=20; y<H; y+=34) {
+          ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fill();
+        }
+      } else if (pol.theme === 'film') {
+        // Fori pellicola 35mm laterali
+        ctx.fillStyle = '#FAF5E8';
+        for (let y=36; y<H-36; y+=56) {
+          ctx.beginPath(); ctx.roundRect(14, y, 22, 30, 5); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(W-36, y, 22, 30, 5); ctx.fill();
+        }
+      }
+
+      // 2. Card Polaroid fisica con ombra
+      const padX = pol.theme === 'film' ? 54 : 44;
+      const padY = 44;
+      const cW = W - padX*2, cH = H - padY*2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.24)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+      ctx.fillStyle = T.card;
+      ctx.beginPath(); ctx.roundRect(padX, padY, cW, cH, 24); ctx.fill();
+      ctx.restore();
+
+      // Filetto oro per Almanacco
+      if (pol.theme === 'almanacco') {
+        ctx.strokeStyle = 'rgba(180,83,9,0.45)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(padX+14, padY+14, cW-28, cH-28, 16); ctx.stroke();
+      }
+
+      // Header seriale da collezione
+      const serial = `${t('polEdition')} ${String(pIdx+1).padStart(3,'0')}/080  •  STADIO MATCH`;
+      const today = new Date();
+      const dateStr = `${String(today.getDate()).padStart(2,'0')}.${String(today.getMonth()+1).padStart(2,'0')}.${today.getFullYear()}`;
+      ctx.fillStyle = T.muted;
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(pol.theme === 'film' ? `KODAK 400 • ${serial}` : serial, padX+42, padY+52);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = pol.theme === 'film' ? '#EA580C' : T.gold;
+      ctx.fillText(dateStr, padX+cW-42, padY+52);
+
+      // 3. FINESTRA DOPPIO RITRATTO (SOLO FOTO UTENTE + RITRATTO SVG CALCIATORE)
+      const fX = padX + 42, fY = padY + 74;
+      const fW = cW - 84;
+      const fH = isLand ? 540 : 620;
+      const gap = 14;
+      const halfW = (fW - gap) / 2;
+
+      // Riquadro Sinistro: Foto Utente (o Segnaposto elegante con iniziali)
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(fX, fY, halfW, fH, 18); ctx.clip();
+      if (pol.photoImg) {
+        const img = pol.photoImg;
+        if (pol.photoFilter === 'bw') ctx.filter = 'grayscale(100%) contrast(1.12)';
+        else if (pol.photoFilter === 'warm') ctx.filter = 'sepia(28%) contrast(1.06) saturate(1.18)';
+        const sc = Math.max(halfW / img.width, fH / img.height) * pol.zoom;
+        const dw = img.width * sc, dh = img.height * sc;
+        ctx.drawImage(img, fX + (halfW - dw)/2, fY + (fH - dh)/2, dw, dh);
+        ctx.filter = 'none';
+      } else {
+        const ug = ctx.createLinearGradient(fX, fY, fX+halfW, fY+fH);
+        ug.addColorStop(0, T.splitBg); ug.addColorStop(1, T.accent);
+        ctx.fillStyle = ug; ctx.fillRect(fX, fY, halfW, fH);
+        const init = (pol.userName.trim() || 'TU').slice(0,2).toUpperCase();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.arc(fX+halfW/2, fY+fH/2 - 14, 92, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 76px "Fraunces", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(init, fX+halfW/2, fY+fH/2 + 12);
+        ctx.font = '800 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(t('polYourPhoto'), fX+halfW/2, fY+fH - 36);
+      }
+      ctx.restore();
+
+      // Riquadro Destro: Ritratto SVG HD Calciatore
+      const rX = fX + halfW + gap;
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(rX, fY, halfW, fH, 18); ctx.clip();
+      const pg = ctx.createLinearGradient(rX, fY, rX+halfW, fY+fH);
+      pg.addColorStop(0, p.av.jersey); pg.addColorStop(1, T.outer);
+      ctx.fillStyle = pg; ctx.fillRect(rX, fY, halfW, fH);
+      if (portraitImg) {
+        const sc = Math.max(halfW / portraitImg.width, fH / portraitImg.height);
+        const dw = portraitImg.width * sc, dh = portraitImg.height * sc;
+        ctx.drawImage(portraitImg, rX + (halfW - dw)/2, fY + (fH - dh)/2, dw, dh);
+      }
+      ctx.restore();
+
+      // Ombra interna sottile su entrambi i riquadri
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(fX, fY, halfW, fH, 18); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(rX, fY, halfW, fH, 18); ctx.stroke();
+
+      // Nastro adesivo Washi (Almanacco & Film)
+      if (pol.theme === 'almanacco' || pol.theme === 'film') {
+        ctx.save(); ctx.translate(fX + fW/2, fY - 2); ctx.rotate(-0.04);
+        ctx.fillStyle = pol.theme === 'film' ? 'rgba(234,88,12,0.45)' : 'rgba(15,118,110,0.28)';
+        ctx.fillRect(-95, -18, 190, 36);
+        ctx.restore();
+      }
+
+      // Sigillo Circolare Olografico "MATCH XX%" al centro tra i 2 ritratti
+      const bx = fX + fW/2, by = fY + fH/2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 22;
+      const bg = ctx.createLinearGradient(bx-62, by-62, bx+62, by+62);
+      bg.addColorStop(0, T.badge1); bg.addColorStop(1, T.badge2);
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(bx, by, 62, 0, Math.PI*2); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = T.card; ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = T.badgeInk; ctx.textAlign = 'center';
+      ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(t('polMatchLbl'), bx, by - 10);
+      ctx.font = '800 36px "Fraunces", Georgia, serif';
+      ctx.fillText(`${pol.matchPct}%`, bx, by + 26);
+
+      // 4. AREA EDITORIALE INFERIORE
+      let ty = fY + fH + 54;
+      ctx.textAlign = 'left';
+
+      // Pillola categoria
+      const catText = t('catBadge')[p.category].toUpperCase();
+      ctx.font = '800 16px "Plus Jakarta Sans", sans-serif';
+      const cw = ctx.measureText(catText).width + 28;
+      ctx.fillStyle = T.gold;
+      ctx.beginPath(); ctx.roundRect(fX, ty - 24, cw, 34, 17); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(catText, fX + 14, ty - 1);
+
+      // Top 3 tratti 6D sulla destra della stessa riga
+      const dims = t('dims');
+      const top3Traits = p.vec.map((val, i) => ({ name: dims[i], val })).sort((a,b) => b.val - a.val).slice(0, 3);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.muted;
+      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(top3Traits.map(x => `${x.name} ${x.val}/10`).join('  •  '), fX + fW, ty - 2);
+
+      // Nome & Soprannome in Fraunces
+      ty += 56;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.ink;
+      ctx.font = '800 54px "Fraunces", Georgia, serif';
+      ctx.fillText(p.name, fX, ty);
+
+      ty += 34;
+      ctx.fillStyle = T.gold;
+      ctx.font = 'italic 600 26px "Fraunces", Georgia, serif';
+      ctx.fillText(`«${p.nickname}»  •  ${p.nation} (${p.years})`, fX, ty);
+
+      // Verdetto Ironico
+      ty += 56;
+      const vObj = getVerdict(pol.verdictId);
+      const userDisp = pol.userName.trim() || (state.lang === 'it' ? 'Tu' : 'You');
+      const verdictLine = pol.customVerdict.trim()
+        ? `${userDisp}: ${pol.customVerdict.trim()}`
+        : `${vObj.emoji} ${userDisp} ${vObj[state.lang]} ${p.name}`;
+      ctx.fillStyle = T.ink;
+      ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(verdictLine.slice(0, 62), fX, ty);
+
+      // Firma a pennarello Caveat in basso a destra
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.accent;
+      ctx.font = '700 44px "Caveat", cursive';
+      ctx.fillText(`${userDisp} × ${p.name.split(' ').pop()}`, fX + fW, padY + cH - 36);
+
+      // Grana analogica sottile procedurale
+      ctx.fillStyle = 'rgba(0,0,0,0.025)';
+      for (let i=0; i<450; i++) {
+        ctx.fillRect(Math.random()*W, Math.random()*H, 2, 2);
+      }
+    }
+
+    function downloadPolaroid() {
+      const c = document.getElementById('polaroid-canvas');
+      if (!c) return;
+      const a = document.createElement('a');
+      a.download = `stadio-match-${state.polaroid.playerId}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast(state.lang==='it' ? 'Polaroid HD scaricata! 📸' : 'HD Polaroid downloaded! 📸');
+    }
+
+    async function sharePolaroid() {
+      const c = document.getElementById('polaroid-canvas');
+      if (!c) return;
+      try {
+        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+        const file = new File([blob], 'stadio-match-polaroid.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'Stadio Match', text: 'Stadio Match ⚽', files: [file] });
+          return;
+        }
+      } catch (e) {}
+      downloadPolaroid();
+    }
+
+    // =========================================================================
+    // 10. AVVIO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChrome();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
