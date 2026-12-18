@@ -102,6 +102,20 @@
     </div>
   </div>
 
+  <!-- MODALE / BOTTOM SHEET CONDIVISIONE MOBILE (POLAROID & SCHEDE CALCIATORI) -->
+  <div id="share-modal" class="fixed inset-0 z-[60] hidden items-end md:items-center justify-center bg-stadium-900/70 backdrop-blur-sm p-0 md:p-6" onclick="closeShareModalOnBackdrop(event)">
+    <div id="share-modal-sheet" class="animate-sheet-in bg-ivory-50 w-full md:max-w-lg max-h-[92vh] rounded-t-3xl md:rounded-3xl shadow-2xl border border-ivory-200 flex flex-col overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-ivory-200 bg-ivory-100/90 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📤</span>
+          <span id="share-modal-title" class="text-xs font-extrabold uppercase tracking-wider text-stadium-900">Condividi</span>
+        </div>
+        <button onclick="closeShareModal()" class="w-9 h-9 rounded-full bg-ivory-200/80 hover:bg-ivory-200 flex items-center justify-center text-stadium-900 font-bold transition-colors" aria-label="Chiudi">✕</button>
+      </div>
+      <div id="share-modal-content" class="overflow-y-auto p-5 space-y-4"></div>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -151,7 +165,18 @@
         polDownload: '⬇️ Scarica PNG HD', polShare: '📤 Condividi',
         polEdition: 'EDIZIONE N°', polMatchLbl: 'MATCH', polYourPhoto: 'LA TUA FOTO',
         footerLine1: '⚽ Stadio Match — Almanacco Emotivo di 100 Calciatori',
-        footerLine2: 'Leggende, cult e bidoni • Polaroid 100% locale sul dispositivo • Nessun dato inviato a server • Da un\'idea di Nicola Cavani.'
+        footerLine2: 'Leggende, cult e bidoni • Polaroid 100% locale sul dispositivo • Nessun dato inviato a server.',
+        shareCardBtn: '📤 Condividi Scheda',
+        shareModalPol: 'Condividi Polaroid',
+        shareModalPlayer: 'Condividi Scheda Calciatore',
+        shareNativeBtn: '📱 Condividi Immagine su App',
+        shareNativeSub: 'Invia la grafica PNG su WhatsApp, Telegram, Instagram, AirDrop...',
+        shareDirectLbl: 'Oppure invia subito il testo su',
+        shareCopyBtn: 'Copia testo',
+        shareDlBtn: 'Salva PNG',
+        shareCopied: 'Testo copiato negli appunti! 📋',
+        shareFallbackDl: 'Immagine PNG salvata! Ora puoi allegarla su WhatsApp o Telegram 📸',
+        shareBuilding: 'Preparo la scheda in alta definizione...'
       },
       en: {
         subtitle: 'Which Footballer Are You?',
@@ -191,7 +216,18 @@
         polDownload: '⬇️ Download HD PNG', polShare: '📤 Share',
         polEdition: 'EDITION NO.', polMatchLbl: 'MATCH', polYourPhoto: 'YOUR PHOTO',
         footerLine1: '⚽ Stadio Match — Emotional Almanac of 100 Footballers',
-        footerLine2: 'Legends, cult heroes & flops • 100% local Polaroid rendering • Zero server uploads.'
+        footerLine2: 'Legends, cult heroes & flops • 100% local Polaroid rendering • Zero server uploads.',
+        shareCardBtn: '📤 Share Profile',
+        shareModalPol: 'Share Polaroid',
+        shareModalPlayer: 'Share Footballer Profile',
+        shareNativeBtn: '📱 Share Image via Apps',
+        shareNativeSub: 'Send the HD PNG image to WhatsApp, Telegram, Instagram, AirDrop...',
+        shareDirectLbl: 'Or send formatted text directly on',
+        shareCopyBtn: 'Copy text',
+        shareDlBtn: 'Save PNG',
+        shareCopied: 'Text copied to clipboard! 📋',
+        shareFallbackDl: 'PNG saved! You can now attach it on WhatsApp or Telegram 📸',
+        shareBuilding: 'Rendering HD share card...'
       }
     };
 
@@ -1276,12 +1312,19 @@
                 ${catBadgeHTML(p.category)}
               </div>
             </div>
-            <h3 class="font-editorial font-bold text-lg text-stadium-900 leading-tight group-hover:text-stadium-700">${p.name}</h3>
-            <div class="text-xs font-semibold text-gold-700">«${p.nickname}»</div>
-            <p class="text-xs text-stadium-900/70 line-clamp-2 pt-0.5">${p.offPitch}</p>
-            <div class="mt-auto pt-2.5 border-t border-ivory-200/80 flex items-center justify-between text-[11px] font-semibold text-pitch-700">
-              <span class="truncate pr-2">⚽ ${p.playTitle}</span>
-              <span class="shrink-0 text-stadium-900/50">${t('cardLink')}</span>
+            <div>
+              <h3 class="font-editorial font-bold text-lg text-stadium-900 group-hover:text-stadium-800 leading-tight">${p.name}</h3>
+              <div class="text-xs font-bold text-gold-700">«${p.nickname}»</div>
+              <div class="text-[11px] font-semibold text-stadium-900/55 mt-0.5">${p.role} • ${p.years}</div>
+            </div>
+            <p class="text-xs text-stadium-900/75 line-clamp-2 leading-relaxed">${p.offPitch}</p>
+            <div class="mt-auto pt-2.5 border-t border-ivory-200/80 flex items-center justify-between gap-2 text-[11px] font-semibold text-pitch-700">
+              <span class="truncate pr-1">⚽ ${p.playTitle}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="event.stopPropagation(); openSharePlayerModal('${p.id}')"
+                  class="px-2 py-1 rounded-lg bg-ivory-100 hover:bg-gold-200/70 text-stadium-900 border border-ivory-200 transition-colors" title="${t('shareCardBtn')}" aria-label="${t('shareCardBtn')}">📤</button>
+                <span class="text-stadium-900/50">${t('cardLink')}</span>
+              </div>
             </div>
           </div>
         </article>
@@ -1438,6 +1481,7 @@
                 <div class="flex flex-wrap gap-2.5">
                   <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold">${t('watchYt')}</a>
                   <button onclick="openPlayerModal('${p.id}')" class="px-4 py-2.5 rounded-xl bg-stadium-900 hover:bg-stadium-800 text-ivory-50 text-xs sm:text-sm font-bold">${t('readAnecdotes')}</button>
+                  <button onclick="openSharePlayerModal('${p.id}')" class="px-4 py-2.5 rounded-xl bg-pitch-700 hover:bg-pitch-900 text-white text-xs sm:text-sm font-bold">${t('shareCardBtn')}</button>
                 </div>
               </div>
             </div>
@@ -1446,64 +1490,94 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 ${dims.map((d, i) => `
                   <div class="bg-ivory-50 rounded-2xl p-3 border border-ivory-200 space-y-1.5">
-                    <div class="flex justify-between text-xs font-bold"><span>${d}</span><span class="text-stadium-900/60">${uVec[i]} / ${p.vec[i]}</span></div>
-                    <div class="h-1.5 bg-ivory-200 rounded-full overflow-hidden"><div class="h-full bg-pitch-700 rounded-full" style="width:${uVec[i]*10}%"></div></div>
-                    <div class="h-1.5 bg-ivory-200 rounded-full overflow-hidden"><div class="h-full bg-gold-500 rounded-full" style="width:${p.vec[i]*10}%"></div></div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            <div class="pt-5 border-t border-ivory-200 space-y-3">
-              <h3 class="font-editorial font-bold text-lg">${t('podiumTitle')}</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${top3.slice(1).map((item, idx) => `
-                  <div onclick="openPlayerModal('${item.player.id}')" class="cursor-pointer flex items-center gap-3.5 p-3.5 rounded-2xl bg-ivory-50 hover:bg-ivory-100 border border-ivory-200">
-                    <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-ivory-200">${buildPortraitSVG(item.player, 64)}</div>
-                    <div class="min-w-0">
-                      <div class="text-[11px] font-extrabold text-pitch-700">#${idx+2} • ${item.pct}%</div>
-                      <div class="font-editorial font-bold text-base truncate">${item.player.name}</div>
-                      <div class="text-xs text-stadium-900/65 truncate">«${item.player.nickname}»</div>
+                    <div class="flex items-center justify-between text-xs font-bold">
+                      <span>${d}</span>
+                      <span class="text-stadium-900/65">${state.lang === 'it' ? 'Tu' : 'You'} ${uVec[i]} • ${p.name.split(' ')[0]} ${p.vec[i]}</span>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="h-2 rounded-full bg-ivory-200 overflow-hidden"><div class="h-full bg-gold-500 rounded-full" style="width:${Math.min(100, uVec[i]*10)}%"></div></div>
+                      <div class="h-2 rounded-full bg-ivory-200 overflow-hidden"><div class="h-full bg-stadium-900 rounded-full" style="width:${Math.min(100, p.vec[i]*10)}%"></div></div>
                     </div>
                   </div>
                 `).join('')}
               </div>
             </div>
           </section>
-          <section class="space-y-4">${renderPolaroidView(true)}</section>
+
+          <section class="space-y-3">
+            <h3 class="font-editorial text-2xl font-bold">${t('podiumTitle')}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${top3.slice(1).map((item, idx) => `
+                <div onclick="openPlayerModal('${item.player.id}')" class="cursor-pointer bg-white/90 hover:bg-white rounded-3xl p-4 border border-ivory-200 shadow-sm hover:shadow-md transition-all flex items-center gap-4">
+                  <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-ivory-200">${buildPortraitSVG(item.player, 120)}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-extrabold text-gold-700">#${idx + 2} • ${item.pct}%</span>
+                      ${catBadgeHTML(item.player.category)}
+                    </div>
+                    <div class="font-editorial font-bold text-lg truncate">${item.player.name}</div>
+                    <div class="text-xs text-stadium-900/65 truncate">«${item.player.nickname}» • ${item.player.nation}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="pt-2">
+            ${renderPolaroidView(true)}
+          </section>
         </div>
       `;
     }
 
-    // -------------------- ALMANACCO (100 PROFILI) --------------------
+    // -------------------- ALMANACCO (100 PROFILI FILTRABILI) --------------------
     function getFilteredPlayers() {
       const q = state.search.trim().toLowerCase();
       return PLAYERS.filter(p => {
-        if (state.filterInter && !p.inter) return false;
-        if (state.filterRegion !== 'all' && p.region !== state.filterRegion) return false;
         if (state.filterCategory !== 'all' && p.category !== state.filterCategory) return false;
+        if (state.filterRegion !== 'all' && p.region !== state.filterRegion) return false;
+        if (state.filterInter && !p.inter) return false;
         if (q) {
-          const hay = [p.name, p.nickname, p.nation, p.role, p.playTitle, p.offPitch, ...p.anecdotes].join(' ').toLowerCase();
+          const hay = [p.name, p.nickname, p.nation, p.role, p.playTitle, p.playDesc, p.offPitch, p.quote, ...p.anecdotes].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
     }
 
+    function renderAlmanacCardsHTML(list) {
+      if (!list.length) {
+        return `
+          <div class="col-span-full py-14 text-center bg-white/80 rounded-3xl border border-ivory-200 space-y-2">
+            <div class="text-3xl">🏟️</div>
+            <div class="font-editorial font-bold text-xl">${t('noResults')}</div>
+            <p class="text-xs sm:text-sm text-stadium-900/65">${t('noResultsSub')}</p>
+          </div>
+        `;
+      }
+      return list.map(p => renderPlayerCard(p, 'alm-' + p.id)).join('');
+    }
+
+    function updateAlmanacGrid() {
+      const list = getFilteredPlayers();
+      const grid = document.getElementById('almanac-grid');
+      const count = document.getElementById('almanac-count');
+      if (grid) grid.innerHTML = renderAlmanacCardsHTML(list);
+      if (count) count.textContent = `${list.length} ${t('profilesCount')}`;
+    }
+
     function renderAlmanaccoView() {
       const list = getFilteredPlayers();
-      const regs = ['all', 'Italia', 'Europa', 'Sudamerica', 'Mondo'];
       const cats = ['all', 'leggenda', 'cult', 'bidone'];
+      const regs = ['all', 'Italia', 'Europa', 'Sudamerica', 'Mondo'];
       return `
         <div class="space-y-6 animate-fade-in">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold">${t('almanacTitle')}</h1>
               <p class="text-sm text-stadium-900/65">${t('almanacSub')}</p>
             </div>
-            <button onclick="state.mobileFiltersOpen=!state.mobileFiltersOpen; renderApp()"
-              class="md:hidden self-start px-3.5 py-2 rounded-xl bg-ivory-100 border border-ivory-200 text-xs font-bold">
-              🎛️ Filtri ${state.mobileFiltersOpen ? '▲' : '▼'}
-            </button>
+            <span id="almanac-count" class="px-3.5 py-1.5 rounded-full bg-stadium-900 text-gold-200 text-xs font-extrabold">${list.length} ${t('profilesCount')}</span>
           </div>
 
           <div class="bg-white/90 rounded-3xl p-4 sm:p-5 border border-ivory-200 shadow-sm space-y-4">
@@ -1511,42 +1585,35 @@
               oninput="state.search=this.value; updateAlmanacGrid()"
               placeholder="${t('searchPh')}"
               class="w-full px-4 py-3 rounded-2xl bg-ivory-50 border border-ivory-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"/>
-            <div class="${state.mobileFiltersOpen ? 'block' : 'hidden'} md:block space-y-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${cats.map(c => `
-                  <button onclick="state.filterCategory='${c}'; renderApp()"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${state.filterCategory===c ? 'bg-pitch-700 text-white shadow-sm' : 'bg-ivory-100 text-stadium-900/75 hover:bg-ivory-200'}">${t('cats')[c]}</button>
-                `).join('')}
-                <button onclick="state.filterInter=!state.filterInter; renderApp()"
-                  class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all border ${state.filterInter ? 'bg-stadium-900 text-sky-300 border-sky-400 shadow-sm' : 'bg-ivory-100 text-stadium-900 border-ivory-200 hover:bg-ivory-200'}">${t('interFilter')}</button>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${regs.map(r => `
-                  <button onclick="state.filterRegion='${r}'; renderApp()"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${state.filterRegion===r ? 'bg-stadium-900 text-ivory-50' : 'bg-ivory-100 text-stadium-900/75 hover:bg-ivory-200'}">${t('regions')[r]}</button>
-                `).join('')}
-              </div>
+
+            <!-- Filtri Categoria + Inter -->
+            <div class="flex flex-wrap items-center gap-2">
+              ${cats.map(c => `
+                <button type="button" onclick="state.filterCategory='${c}'; renderApp()"
+                  class="px-3.5 py-2 rounded-full text-xs font-extrabold transition-all border ${state.filterCategory===c ? 'bg-stadium-900 text-ivory-50 border-stadium-900 shadow-sm' : 'bg-ivory-50 text-stadium-900/80 border-ivory-200 hover:bg-ivory-100'}">
+                  ${t('cats')[c]}
+                </button>
+              `).join('')}
+              <button type="button" onclick="state.filterInter=!state.filterInter; renderApp()"
+                class="px-3.5 py-2 rounded-full text-xs font-extrabold transition-all border ${state.filterInter ? 'bg-stadium-900 text-sky-300 border-sky-400 shadow-sm ring-2 ring-sky-400/40' : 'bg-ivory-50 text-stadium-900/80 border-ivory-200 hover:bg-ivory-100'}">
+                ${t('interFilter')}
+              </button>
+            </div>
+
+            <!-- Filtri Regione -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-ivory-200/70">
+              ${regs.map(r => `
+                <button type="button" onclick="state.filterRegion='${r}'; renderApp()"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${state.filterRegion===r ? 'bg-pitch-700 text-white shadow-sm' : 'bg-ivory-100 text-stadium-900/75 hover:bg-ivory-200'}">
+                  ${t('regions')[r]}
+                </button>
+              `).join('')}
             </div>
           </div>
 
-          <div id="almanac-grid">${renderAlmanacGridHTML(list)}</div>
-        </div>
-      `;
-    }
-
-    function updateAlmanacGrid() {
-      const el = document.getElementById('almanac-grid');
-      if (el) el.innerHTML = renderAlmanacGridHTML(getFilteredPlayers());
-    }
-
-    function renderAlmanacGridHTML(list) {
-      if (!list.length) {
-        return `<div class="text-center py-14 bg-ivory-100/70 rounded-3xl border border-ivory-200"><div class="text-3xl mb-2">⚽</div><p class="font-editorial font-bold text-lg">${t('noResults')}</p><p class="text-xs text-stadium-900/60 mt-1">${t('noResultsSub')}</p></div>`;
-      }
-      return `
-        <div class="text-xs font-extrabold text-stadium-900/55 mb-3 uppercase tracking-wider">${list.length} ${t('profilesCount')}</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          ${list.map(p => renderPlayerCard(p, 'alm-' + p.id)).join('')}
+          <div id="almanac-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${renderAlmanacCardsHTML(list)}
+          </div>
         </div>
       `;
     }
@@ -1558,56 +1625,74 @@
       const p = PLAYERS.find(x => x.id === id);
       if (!p) return;
       const dims = t('dims');
-      document.getElementById('player-modal-content').innerHTML = `
+      const content = document.getElementById('player-modal-content');
+      content.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-          <div class="sm:col-span-5">${renderDualAvatar(p, 'mod-' + p.id, 'w-full aspect-square max-w-xs mx-auto')}</div>
+          <div class="sm:col-span-5">${renderDualAvatar(p, 'modal-' + p.id, 'w-full aspect-square max-w-[260px] mx-auto')}</div>
           <div class="sm:col-span-7 space-y-3">
-            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span class="px-2.5 py-1 rounded-full bg-ivory-200/80">${p.nation}</span>
-              ${p.inter ? `<span class="px-2.5 py-1 rounded-full bg-stadium-900 text-sky-300 border border-sky-400/40 font-extrabold">${t('interBadge')}</span>` : ''}
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-stadium-900/65">${p.nation}</span>
+              ${p.inter ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-stadium-900 text-sky-300 border border-sky-400/40">${t('interBadge')}</span>` : ''}
               ${catBadgeHTML(p.category)}
             </div>
             <div>
               <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold leading-tight">${p.name}</h2>
-              <div class="text-base font-bold text-gold-700">«${p.nickname}»</div>
+              <div class="text-sm sm:text-base font-bold text-gold-700">«${p.nickname}»</div>
+              <div class="text-xs font-semibold text-stadium-900/60 mt-0.5">${p.role} • ${p.years}</div>
             </div>
-            <div class="text-xs text-stadium-900/70"><strong>${p.role}</strong> • ${p.years}</div>
-            <blockquote class="border-l-4 border-gold-500 pl-3 py-0.5 font-editorial italic text-sm sm:text-base">${p.quote}</blockquote>
+            <blockquote class="border-l-4 border-gold-500 pl-3.5 py-1 font-editorial italic text-sm sm:text-base text-stadium-900/90">${p.quote}</blockquote>
           </div>
         </div>
-        <div class="rounded-2xl bg-stadium-900 text-ivory-50 p-5 space-y-2.5">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-gold-200">${t('playBoxTitle')}</div>
-          <h3 class="font-editorial text-xl font-bold">${p.playTitle}</h3>
-          <p class="text-xs sm:text-sm text-ivory-100/85">${p.playDesc}</p>
-          <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-extrabold shadow-md">${t('watchYt')}</a>
+
+        <div class="rounded-2xl bg-stadium-900 text-ivory-50 p-4 sm:p-5 space-y-2.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold-200">${t('playBoxTitle')}</div>
+          <div class="font-editorial font-bold text-lg sm:text-xl">${p.playTitle}</div>
+          <p class="text-xs sm:text-sm text-ivory-100/80 leading-relaxed">${p.playDesc}</p>
+          <div class="pt-1">
+            <a href="${p.youtubeUrl}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition-colors">
+              ${t('watchYt')}
+            </a>
+          </div>
         </div>
-        <div class="space-y-1.5">
-          <h3 class="font-editorial text-xl font-bold">${t('offPitchTitle')}</h3>
-          <p class="text-sm text-stadium-900/80 leading-relaxed">${p.offPitch}</p>
+
+        <div class="rounded-2xl bg-ivory-100 border border-ivory-200 p-4 sm:p-5 space-y-1.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-cardred-800">${t('offPitchTitle')}</div>
+          <p class="text-sm text-stadium-900/85 leading-relaxed">${p.offPitch}</p>
         </div>
+
         <div class="space-y-2.5">
-          <h3 class="font-editorial text-xl font-bold">${t('anecdotesTitle')}</h3>
-          ${p.anecdotes.map((a, i) => `
-            <div class="p-3.5 rounded-2xl bg-white border border-ivory-200 flex gap-3 items-start">
-              <span class="w-6 h-6 rounded-full bg-gold-200 text-stadium-900 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i+1}</span>
-              <p class="text-xs sm:text-sm text-stadium-900/85 leading-relaxed">${a}</p>
-            </div>
-          `).join('')}
+          <h3 class="font-editorial font-bold text-lg">${t('anecdotesTitle')}</h3>
+          <ul class="space-y-2">
+            ${p.anecdotes.map((a, idx) => `
+              <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-ivory-200 text-xs sm:text-sm text-stadium-900/85 leading-relaxed">
+                <span class="w-6 h-6 rounded-full bg-gold-200 text-stadium-900 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <span>${a}</span>
+              </li>
+            `).join('')}
+          </ul>
         </div>
-        <div class="space-y-2">
-          <h3 class="font-editorial text-lg font-bold">${t('profile6d')}</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+
+        <div class="space-y-2.5">
+          <h3 class="font-editorial font-bold text-lg">${t('profile6d')}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             ${dims.map((d, i) => `
-              <div class="p-2.5 rounded-xl bg-ivory-100/80 border border-ivory-200">
-                <div class="flex justify-between text-xs font-bold mb-1"><span>${d}</span><span>${p.vec[i]}/10</span></div>
-                <div class="h-1.5 bg-ivory-200 rounded-full overflow-hidden"><div class="h-full bg-stadium-900 rounded-full" style="width:${p.vec[i]*10}%"></div></div>
+              <div class="bg-white rounded-xl p-3 border border-ivory-200 space-y-1">
+                <div class="flex justify-between text-xs font-bold"><span>${d}</span><span class="text-gold-700">${p.vec[i]}/10</span></div>
+                <div class="h-2 rounded-full bg-ivory-200 overflow-hidden"><div class="h-full bg-stadium-900 rounded-full" style="width:${p.vec[i]*10}%"></div></div>
               </div>
             `).join('')}
           </div>
         </div>
-        <button onclick="openPolaroidWithPlayer('${p.id}')" class="w-full py-3.5 rounded-2xl bg-gold-500 hover:bg-gold-200 text-stadium-900 font-extrabold text-sm sm:text-base shadow-md">
-          ${t('ctaModalPol')} ${p.name}
-        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button onclick="openPolaroidWithPlayer('${p.id}')" class="w-full py-3.5 px-4 rounded-2xl bg-gold-500 hover:bg-gold-200 text-stadium-900 font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-95">
+            ${t('ctaModalPol')} ${p.name}
+          </button>
+          <button onclick="openSharePlayerModal('${p.id}')" class="w-full py-3.5 px-4 rounded-2xl bg-stadium-900 hover:bg-stadium-800 text-ivory-50 font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-95">
+            ${t('shareCardBtn')}
+          </button>
+        </div>
       `;
       const m = document.getElementById('player-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -2024,25 +2109,387 @@
     }
 
     async function sharePolaroid() {
-      const c = document.getElementById('polaroid-canvas');
-      if (!c) return;
-      try {
-        const blob = await new Promise(res => c.toBlob(res, 'image/png'));
-        const file = new File([blob], 'stadio-match-polaroid.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: 'Stadio Match', text: 'Stadio Match ⚽', files: [file] });
-          return;
-        }
-      } catch (e) {}
-      downloadPolaroid();
+      openSharePolaroidModal();
     }
 
     // =========================================================================
-    // 10. AVVIO
+    // 9B. SISTEMA CONDIVISIONE MOBILE (WHATSAPP, TELEGRAM, WEB SHARE API + PNG)
+    // =========================================================================
+    const shareState = {
+      type: 'player', // 'player' | 'polaroid'
+      title: 'Stadio Match',
+      text: '',
+      url: '',
+      filename: 'stadio-match.png',
+      dataUrl: null,
+      blob: null
+    };
+
+    // Restituisce un link condivisibile solo se l'app è ospitata su http(s)
+    function getShareablePageUrl(playerId) {
+      try {
+        if (window.location && /^https?:/.test(window.location.protocol)) {
+          const base = window.location.origin + window.location.pathname;
+          return playerId ? `${base}#player=${encodeURIComponent(playerId)}` : base;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    // Helper per andare a capo automaticamente sul Canvas HD
+    function wrapCanvasText(ctx, text, x, y, maxW, lineH, maxLines = 4) {
+      const words = String(text || '').split(/\s+/);
+      let line = '', count = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          count++;
+          if (count >= maxLines) {
+            ctx.fillText(line.slice(0, Math.max(0, line.length - 1)) + '…', x, y);
+            return y + lineH;
+          }
+          ctx.fillText(line, x, y);
+          line = words[i];
+          y += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, y);
+        y += lineH;
+      }
+      return y;
+    }
+
+    // Genera una scheda grafica PNG (1080x1350) del singolo calciatore da inviare via app
+    async function buildPlayerShareCanvas(p) {
+      await document.fonts.ready;
+      const c = document.createElement('canvas');
+      const W = 1080, H = 1350;
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const pIdx = Math.max(0, PLAYERS.findIndex(x => x.id === p.id));
+      const portraitImg = await svgToImage(buildPortraitSVG(p, 520));
+
+      // Sfondo elegante stile Almanacco / Stadio
+      ctx.fillStyle = '#0F1B3D';
+      ctx.fillRect(0, 0, W, H);
+      const rad = ctx.createRadialGradient(W * 0.85, 140, 20, W * 0.85, 140, 720);
+      rad.addColorStop(0, 'rgba(245,158,11,0.28)');
+      rad.addColorStop(1, 'transparent');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Card interna avorio
+      const pad = 44, cW = W - pad * 2, cH = H - pad * 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.32)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
+      ctx.fillStyle = '#FAF8F3';
+      ctx.beginPath(); ctx.roundRect(pad, pad, cW, cH, 28); ctx.fill();
+      ctx.restore();
+
+      // Filetto oro interno
+      ctx.strokeStyle = 'rgba(180,83,9,0.4)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(pad + 14, pad + 14, cW - 28, cH - 28, 20); ctx.stroke();
+
+      // Header seriale
+      ctx.fillStyle = '#5A6275';
+      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`⚽ STADIO MATCH  •  ${t('polEdition')} ${String(pIdx + 1).padStart(3, '0')}/100`, pad + 44, pad + 56);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#B45309';
+      ctx.fillText(t('catBadge')[p.category].toUpperCase(), pad + cW - 44, pad + 56);
+
+      // Riga superiore: Ritratto SVG + Dati anagrafici
+      const boxX = pad + 44, boxY = pad + 84, boxS = 350;
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(boxX, boxY, boxS, boxS, 24); ctx.clip();
+      if (portraitImg) ctx.drawImage(portraitImg, boxX, boxY, boxS, boxS);
+      ctx.restore();
+      ctx.strokeStyle = '#E8E0CF'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(boxX, boxY, boxS, boxS, 24); ctx.stroke();
+
+      const infoX = boxX + boxS + 36, infoW = cW - 88 - boxS - 36;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0F766E';
+      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${p.nation}${p.inter ? '  •  ⚫🔵 INTER' : ''}`, infoX, boxY + 42);
+
+      ctx.fillStyle = '#0F1B3D';
+      ctx.font = '800 50px "Fraunces", Georgia, serif';
+      let nextY = wrapCanvasText(ctx, p.name, infoX, boxY + 102, infoW, 56, 2);
+
+      ctx.fillStyle = '#B45309';
+      ctx.font = 'italic 700 28px "Fraunces", Georgia, serif';
+      nextY = wrapCanvasText(ctx, `«${p.nickname}»`, infoX, nextY + 6, infoW, 34, 2);
+
+      ctx.fillStyle = '#5A6275';
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${p.role}  •  ${p.years}`, infoX, nextY + 16);
+
+      // Citazione
+      const qY = boxY + boxS + 44;
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(boxX, qY - 26, 8, 92);
+      ctx.fillStyle = '#0F1B3D';
+      ctx.font = 'italic 600 28px "Fraunces", Georgia, serif';
+      wrapCanvasText(ctx, p.quote, boxX + 28, qY + 6, cW - 116, 36, 3);
+
+      // Box Momento Iconico (blu notte)
+      const mY = qY + 96, mW = cW - 88, mH = 176;
+      ctx.fillStyle = '#0F1B3D';
+      ctx.beginPath(); ctx.roundRect(boxX, mY, mW, mH, 22); ctx.fill();
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(t('playBoxTitle').toUpperCase(), boxX + 28, mY + 38);
+      ctx.fillStyle = '#FAF8F3';
+      ctx.font = '700 28px "Fraunces", Georgia, serif';
+      wrapCanvasText(ctx, p.playTitle, boxX + 28, mY + 76, mW - 56, 32, 1);
+      ctx.fillStyle = 'rgba(250,248,243,0.82)';
+      ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+      wrapCanvasText(ctx, p.playDesc, boxX + 28, mY + 114, mW - 56, 27, 2);
+
+      // Box Vita Extra-Campo
+      const oY = mY + mH + 34;
+      ctx.fillStyle = '#0F1B3D';
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(t('offPitchTitle'), boxX, oY);
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      wrapCanvasText(ctx, p.offPitch, boxX, oY + 34, mW, 30, 3);
+
+      // Profilo 6D (griglia 2x3)
+      const gY = oY + 148;
+      const dims = t('dims');
+      const colW = (mW - 24) / 2;
+      dims.forEach((d, i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        const cx = boxX + col * (colW + 24), cy = gY + row * 64;
+        ctx.fillStyle = '#0F1B3D';
+        ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(d, cx, cy);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#B45309';
+        ctx.fillText(`${p.vec[i]}/10`, cx + colW, cy);
+        ctx.fillStyle = '#E8E0CF';
+        ctx.beginPath(); ctx.roundRect(cx, cy + 12, colW, 14, 7); ctx.fill();
+        ctx.fillStyle = '#0F1B3D';
+        ctx.beginPath(); ctx.roundRect(cx, cy + 12, colW * (p.vec[i] / 10), 14, 7); ctx.fill();
+      });
+
+      // Footer firma
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#5A6275';
+      ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Stadio Match — Che Calciatore Sei?', boxX, pad + cH - 36);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0F766E';
+      ctx.font = '700 34px "Caveat", cursive';
+      ctx.fillText(`${p.name} ⚽`, pad + cW - 44, pad + cH - 30);
+
+      return c;
+    }
+
+    function openShareModalUI(titleText) {
+      document.getElementById('share-modal-title').textContent = titleText;
+      const m = document.getElementById('share-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeShareModal() {
+      const m = document.getElementById('share-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      // Mantieni il blocco scroll se il modale calciatore sotto è ancora aperto
+      const pm = document.getElementById('player-modal');
+      if (!pm || pm.classList.contains('hidden')) document.body.style.overflow = '';
+    }
+
+    function closeShareModalOnBackdrop(e) {
+      if (e.target.id === 'share-modal') closeShareModal();
+    }
+
+    function renderShareModalBody() {
+      const el = document.getElementById('share-modal-content');
+      if (!el) return;
+      el.innerHTML = `
+        <div class="flex flex-col items-center gap-3">
+          ${shareState.dataUrl
+            ? `<img src="${shareState.dataUrl}" alt="${shareState.title}" class="max-h-56 w-auto rounded-2xl shadow-lg border border-ivory-200 object-contain"/>`
+            : `<div class="h-44 w-full rounded-2xl bg-ivory-100 flex items-center justify-center text-xs font-bold text-stadium-900/60">${t('shareBuilding')}</div>`
+          }
+        </div>
+
+        <!-- Pulsante principale Mobile: Web Share API con immagine PNG allegata -->
+        <button type="button" onclick="triggerNativeShare()"
+          class="w-full p-4 rounded-2xl bg-stadium-900 hover:bg-stadium-800 text-ivory-50 text-left shadow-lg transition-all active:scale-[0.98] flex items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-sm sm:text-base">${t('shareNativeBtn')}</div>
+            <div class="text-[11px] text-ivory-100/75 mt-0.5">${t('shareNativeSub')}</div>
+          </div>
+          <span class="text-xl shrink-0">↗</span>
+        </button>
+
+        <!-- Condivisione rapida diretta su WhatsApp / Telegram / Copia / Download -->
+        <div class="space-y-2.5 pt-1">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-stadium-900/55 text-center">${t('shareDirectLbl')}</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="shareViaWhatsApp()"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current shrink-0"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.97.57 3.81 1.56 5.36L2 22l4.8-1.52A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.77 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.5.22.57.34.07.13.07.72-.17 1.4z"/></svg>
+              <span>WhatsApp</span>
+            </button>
+            <button type="button" onclick="shareViaTelegram()"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#229ED9] hover:bg-[#1B8CC2] text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current shrink-0"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+              <span>Telegram</span>
+            </button>
+            <button type="button" onclick="copyShareText()"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-ivory-100 hover:bg-ivory-200 text-stadium-900 border border-ivory-200 font-bold text-xs sm:text-sm transition-all active:scale-95">
+              <span>📋</span><span>${t('shareCopyBtn')}</span>
+            </button>
+            <button type="button" onclick="downloadShareImage()"
+              class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gold-200/80 hover:bg-gold-200 text-stadium-900 border border-gold-500/30 font-bold text-xs sm:text-sm transition-all active:scale-95">
+              <span>⬇️</span><span>${t('shareDlBtn')}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function openSharePolaroidModal() {
+      const c = document.getElementById('polaroid-canvas');
+      if (!c) return;
+      const pol = state.polaroid;
+      const p = PLAYERS.find(x => x.id === pol.playerId) || PLAYERS[0];
+      const vObj = getVerdict(pol.verdictId);
+      const userDisp = pol.userName.trim() || (state.lang === 'it' ? 'Io' : 'Me');
+      const verdictLine = pol.customVerdict.trim()
+        ? `${userDisp}: ${pol.customVerdict.trim()}`
+        : `${vObj.emoji} ${userDisp} ${vObj[state.lang]} ${p.name}`;
+      const pageUrl = getShareablePageUrl(p.id);
+
+      shareState.type = 'polaroid';
+      shareState.title = `Stadio Match — ${p.name}`;
+      shareState.filename = `stadio-match-polaroid-${p.id}.png`;
+      shareState.url = pageUrl;
+      shareState.text = state.lang === 'it'
+        ? `⚽ *Stadio Match — Polaroid*\n${verdictLine} (${pol.matchPct}% match!)\n«${p.nickname}» • ${p.nation}\n${p.quote}${pageUrl ? `\n\nScopri che calciatore sei 👉 ${pageUrl}` : ''}`
+        : `⚽ *Stadio Match — Polaroid*\n${verdictLine} (${pol.matchPct}% match!)\n"${p.nickname}" • ${p.nation}\n${p.quote}${pageUrl ? `\n\nFind your footballer match 👉 ${pageUrl}` : ''}`;
+
+      shareState.dataUrl = c.toDataURL('image/png');
+      shareState.blob = await new Promise(res => c.toBlob(res, 'image/png'));
+
+      openShareModalUI(t('shareModalPol'));
+      renderShareModalBody();
+    }
+
+    async function openSharePlayerModal(id) {
+      const p = PLAYERS.find(x => x.id === id);
+      if (!p) return;
+      const pageUrl = getShareablePageUrl(p.id);
+
+      shareState.type = 'player';
+      shareState.title = `Stadio Match — ${p.name}`;
+      shareState.filename = `stadio-match-scheda-${p.id}.png`;
+      shareState.url = pageUrl;
+      shareState.dataUrl = null;
+      shareState.blob = null;
+      shareState.text = state.lang === 'it'
+        ? `⚽ *${p.name}* («${p.nickname}»)\n${p.nation} • ${p.role} (${p.years})\n\n💬 ${p.quote}\n🔥 *Extra-campo:* ${p.offPitch}\n🎬 *Momento iconico:* ${p.playTitle}\n▶️ ${p.youtubeUrl}${pageUrl ? `\n\n📖 Apri la scheda su Stadio Match: ${pageUrl}` : ''}`
+        : `⚽ *${p.name}* ("${p.nickname}")\n${p.nation} • ${p.role} (${p.years})\n\n💬 ${p.quote}\n🔥 *Off-pitch:* ${p.offPitch}\n🎬 *Iconic moment:* ${p.playTitle}\n▶️ ${p.youtubeUrl}${pageUrl ? `\n\n📖 Open profile on Stadio Match: ${pageUrl}` : ''}`;
+
+      openShareModalUI(t('shareModalPlayer'));
+      renderShareModalBody();
+
+      // Genera la scheda PNG ad alta definizione
+      try {
+        const cardCanvas = await buildPlayerShareCanvas(p);
+        shareState.dataUrl = cardCanvas.toDataURL('image/png');
+        shareState.blob = await new Promise(res => cardCanvas.toBlob(res, 'image/png'));
+        renderShareModalBody();
+      } catch (e) {
+        console.error('Errore generazione scheda PNG:', e);
+      }
+    }
+
+    async function triggerNativeShare() {
+      try {
+        if (shareState.blob && navigator.canShare) {
+          const file = new File([shareState.blob], shareState.filename, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: shareState.title, text: shareState.text, files: [file] });
+            return;
+          }
+        }
+        if (navigator.share) {
+          const payload = { title: shareState.title, text: shareState.text };
+          if (shareState.url) payload.url = shareState.url;
+          await navigator.share(payload);
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      // Fallback elegante se il browser desktop/iframe non supporta navigator.share
+      downloadShareImage(true);
+    }
+
+    function shareViaWhatsApp() {
+      const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareState.text)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareViaTelegram() {
+      const tgUrl = shareState.url
+        ? `https://t.me/share/url?url=${encodeURIComponent(shareState.url)}&text=${encodeURIComponent(shareState.text)}`
+        : `https://t.me/share/url?url=${encodeURIComponent('https://stadio-match.app')}&text=${encodeURIComponent(shareState.text)}`;
+      window.open(tgUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyShareText() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareState.text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(t('shareCopied'));
+      } catch (e) {
+        showToast(t('shareCopied'));
+      }
+    }
+
+    function downloadShareImage(isFallback = false) {
+      if (!shareState.dataUrl) return;
+      const a = document.createElement('a');
+      a.download = shareState.filename;
+      a.href = shareState.dataUrl;
+      a.click();
+      showToast(isFallback ? t('shareFallbackDl') : (state.lang === 'it' ? 'Immagine PNG salvata! 📸' : 'PNG image saved! 📸'));
+    }
+
+    // =========================================================================
+    // 10. AVVIO & DEEP-LINK SCHEDA CONDIVISA
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       renderChrome();
       renderApp();
+      try {
+        const hashMatch = window.location.hash.match(/player=([a-z0-9_-]+)/i);
+        const paramId = new URLSearchParams(window.location.search).get('player');
+        const targetId = (hashMatch && hashMatch[1]) || paramId;
+        if (targetId && PLAYERS.some(p => p.id === targetId)) {
+          setTimeout(() => openPlayerModal(targetId), 120);
+        }
+      } catch (e) {}
     });
   </script>
 </body>
