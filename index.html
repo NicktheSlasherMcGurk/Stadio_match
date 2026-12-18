@@ -168,19 +168,24 @@
         polDownload: '⬇️ Scarica PNG HD', polShare: '📤 Condividi',
         polEdition: 'EDIZIONE N°', polMatchLbl: 'MATCH', polYourPhoto: 'LA TUA FOTO',
         footerLine1: '⚽ Stadio Match — Almanacco Emotivo di 100 Calciatori',
-        footerLine2: 'Leggende, cult e bidoni • Polaroid 100% locale sul dispositivo • Nessun dato inviato a server • Da un\'idea di Nicola cavani.',
+        footerLine2: 'Leggende, cult e bidoni • Polaroid 100% locale sul dispositivo • Nessun dato inviato a server.',
         shareCardBtn: '📤 Condividi Scheda',
         shareModalPol: 'Condividi Polaroid',
         shareModalPlayer: 'Condividi Scheda Calciatore',
-        shareNativeBtn: '📱 Condividi Immagine su App',
-        shareNativeSub: 'Invia il file PNG su WhatsApp, Telegram, Instagram, AirDrop...',
+        shareNativeBtn: '📱 Invia Immagine su App',
+        shareNativeSub: 'Apre il menu del telefono con il PNG già allegato (WhatsApp, Telegram, Instagram, AirDrop)...',
         sharePreparingBtn: '⏳ Preparo immagine PNG...',
-        shareHoldTip: 'Suggerimento mobile: puoi anche tenere premuta l\'immagine qui sopra per salvarla o inviarla.',
-        shareDirectLbl: 'Oppure invia subito il testo su',
+        shareHoldTip: 'Suggerimento mobile: puoi anche tenere premuta l’immagine qui sopra per salvarla o inviarla.',
+        shareDirectLbl: 'Invia direttamente l’immagine su',
+        shareTextOnlyLbl: 'Oppure invia solo testo su:',
+        shareCopyImgBtn: 'Copia PNG',
         shareCopyBtn: 'Copia testo',
         shareDlBtn: 'Salva PNG',
         shareCopied: 'Testo copiato negli appunti! 📋',
-        shareFallbackDl: 'Browser non abilitato all\'invio file: PNG salvato! Allegalo su WhatsApp o Telegram 📸',
+        shareImgCopied: 'Immagine PNG copiata! Premere Incolla (Ctrl+V / Cmd+V) in chat per inviarla subito 🖼️',
+        shareClipboardOpen: 'Immagine copiata! Si apre l’app: premi Incolla (Ctrl+V / Cmd+V) in chat 📸',
+        shareIframeNote: 'Nota: questo browser o riquadro di anteprima non consente l’invio diretto di file PNG via link URL (limite di sicurezza di WhatsApp/Telegram). Su telefono apri il file nel browser per il menu condivisione diretto, oppure usa Copia PNG e incollalo in chat.',
+        shareFallbackDl: 'Invio diretto file bloccato da questo browser: PNG salvato! Allegalo su WhatsApp o Telegram 📸',
         shareBuilding: 'Preparo la scheda in alta definizione...'
       },
       en: {
@@ -225,15 +230,20 @@
         shareCardBtn: '📤 Share Profile',
         shareModalPol: 'Share Polaroid',
         shareModalPlayer: 'Share Footballer Profile',
-        shareNativeBtn: '📱 Share Image via Apps',
-        shareNativeSub: 'Send the PNG file to WhatsApp, Telegram, Instagram, AirDrop...',
+        shareNativeBtn: '📱 Send Image via Apps',
+        shareNativeSub: 'Opens your phone share sheet with the PNG already attached (WhatsApp, Telegram, Instagram, AirDrop)...',
         sharePreparingBtn: '⏳ Rendering PNG image...',
         shareHoldTip: 'Mobile tip: you can also press & hold the image above to save or share it.',
-        shareDirectLbl: 'Or send formatted text directly on',
+        shareDirectLbl: 'Send image directly on',
+        shareTextOnlyLbl: 'Or send text only on:',
+        shareCopyImgBtn: 'Copy PNG',
         shareCopyBtn: 'Copy text',
         shareDlBtn: 'Save PNG',
         shareCopied: 'Text copied to clipboard! 📋',
-        shareFallbackDl: 'File sharing unsupported in this browser: PNG saved! Attach it on WhatsApp or Telegram 📸',
+        shareImgCopied: 'PNG image copied! Press Paste (Ctrl+V / Cmd+V) in chat to send it 🖼️',
+        shareClipboardOpen: 'Image copied! Opening app: press Paste (Ctrl+V / Cmd+V) in chat 📸',
+        shareIframeNote: 'Note: this browser or preview frame does not support attaching local PNG files via URL schemes (WhatsApp/Telegram security limitation). On mobile open the file in Safari/Chrome for direct file sharing, or use Copy PNG and paste it into the chat.',
+        shareFallbackDl: 'Direct file sharing blocked by this browser: PNG saved! Attach it on WhatsApp or Telegram 📸',
         shareBuilding: 'Rendering HD share card...'
       }
     };
@@ -407,7 +417,7 @@
       // --- 36 LEGGENDE (10 ITALIA, 12 EUROPA, 10 SUDAMERICA, 4 MONDO) ---
       mkP('baggio','Roberto Baggio','Il Divin Codino','🇮🇹 Italia','Italia','leggenda',true,'Trequartista','1982–2004',[10,6,8,5,10,10],
         '«I rigori li sbaglia solo chi ha il coraggio di tirarli.»',
-        'Controllo al volo su lancio di Pirlo (Brescia-Juve 2001)','Un aggancio impossibile in corsa che manda al bar Van der Sar prima del tocco dolce in porta.','Roberto Baggio controllo Pirlo Brescia Juventus 2001',
+        'Controllo al volo su lancio di Pirlo (Juve-Brescia 2001)','Un aggancio impossibile in corsa che manda al bar Van der Sar prima del tocco dolce in porta.','Roberto Baggio controllo Pirlo Brescia Juventus 2001',
         'Buddhista riservato, cacciatore in campagna, lontano dai riflettori e amato trasversalmente da tutte le tifoserie italiane.',
         ['Giocò gran parte della carriera con 220 punti di sutura interni al ginocchio destro.','Rifiutò di battere un rigore contro la sua ex Fiorentina nel 1991, raccogliendo una sciarpa viola da terra.','Scelse il piccolo Brescia di Mazzone pur di conquistare una maglia per il Mondiale 2002.'],
         {bg:'#1E3A8A',jersey:'#2563EB',accent:'#FFFFFF',skin:'#F1C27D',hair:'#2A1B12',hairStyle:'ponytail',beard:'goatee',accessory:'none',num:'10'},'dribble'),
@@ -444,12 +454,12 @@
         '«Se non avessi fatto il portiere, avrei comunque trovato un modo per parare la vita.»',
         'La parata sul colpo di testa di Zidane (Berlino 2006)','Un riflesso felino ai supplementari della finale Mondiale che tiene in vita l’Italia verso la quarta stella.','Gianluigi Buffon parata Zidane Berlino 2006',
         'Leader travolgente, collezionista di maglie storiche e personaggio schietto capace di battute rimaste nella cultura pop.',
-        ['Debuttò a 17 anni contro il Milan di Weah e Baggio parando tutto senza tremare.','Scelse il numero 88 a Parma ignorando le polemiche e passando poi al 77 e al mitico 1.','Ha chiuso la carriera a 45 anni tornando dove tutto era iniziato: al Parma.'],
+        ['Debuttò a 17 anni contro il Milan di Weah e Baggio parando tutto senza tremare.','A Parma scelse il numero 88 e, dopo le polemiche, ripiegò sul 77; in carriera ha poi vestito il mitico 1 (e di nuovo il 77 al ritorno alla Juventus).','Ha chiuso la carriera a 45 anni tornando dove tutto era iniziato: al Parma.'],
         {bg:'#064E3B',jersey:'#10B981',accent:'#111827',skin:'#F1C27D',hair:'#261C15',hairStyle:'short',beard:'stubble',accessory:'gloves',num:'1'},'save'),
 
       mkP('baresi','Franco Baresi','Kaiser Franz','🇮🇹 Italia','Italia','leggenda',false,'Libero','1977–1997',[8,10,10,3,9,10],
         '«Non avevo bisogno di urlare: bastava alzare il braccio.»',
-        'Finale USA ’94: 120 minuti perfetti da operato','Torna in campo 25 giorni dopo l’intervento al menisco e annulla Romário e Bebeto nella finale Mondiale.','Franco Baresi Italia Brasile 1994 highlights',
+        'Finale USA ’94: 120 minuti perfetti da operato','Torna in campo 23 giorni dopo l’intervento al menisco e annulla Romário e Bebeto nella finale Mondiale.','Franco Baresi Italia Brasile 1994 highlights',
         'Uomo di poche parole e carisma gigantesco, simbolo di sacrificio silenzioso e disciplina tattica.',
         ['Fu scartato dall’Inter ai provini giovanili perché giudicato troppo minuto, finendo al Milan dove divenne mito.','Rimase al Milan anche nelle due stagioni di Serie B da capitano ventiduenne.','Il suo gesto del braccio alzato per chiamare il fuorigioco è diventato un’icona del calcio mondiale.'],
         {bg:'#450A0A',jersey:'#B91C1C',accent:'#111827',skin:'#F1C27D',hair:'#1F1B18',hairStyle:'curly',beard:'none',accessory:'captain',num:'6'},'tackle'),
@@ -465,7 +475,7 @@
         '«Non potevo tradire i pastori e gli operai della Sardegna.»',
         'Rovesciata a Vicenza nel 1970','Un gesto atletico folgorante nell’anno dello storico Scudetto del Cagliari.','Gigi Riva rovesciata Vicenza 1970',
         'Lombardo diventato figlio adottivo della Sardegna: rifiutò assegni in bianco dalla Juventus pur di restare a Cagliari.',
-        ['Con un suo sinistro potentissimo ruppe involontariamente il braccio a un tifoso durante il riscaldamento.','È tuttora il miglior marcatore di sempre della Nazionale italiana con 35 gol in 42 partite.','Gianni Brera coniò per lui il soprannome immortale "Rombo di Tuono".'],
+        ['Secondo le cronache dell’epoca, con un suo sinistro potentissimo fratturò involontariamente il braccio a un giovane raccattapalle.','È tuttora il miglior marcatore di sempre della Nazionale italiana con 35 gol in 42 partite.','Gianni Brera coniò per lui il soprannome immortale "Rombo di Tuono".'],
         {bg:'#1E3A8A',jersey:'#FFFFFF',accent:'#DC2626',skin:'#F1C27D',hair:'#1F1B18',hairStyle:'slick',beard:'none',accessory:'none',num:'11'},'bicycle'),
 
       mkP('cannavaro','Fabio Cannavaro','Il Muro di Berlino','🇮🇹 Italia','Italia','leggenda',true,'Difensore','1992–2011',[7,10,10,4,9,9],
@@ -514,7 +524,7 @@
         '«Il talento senza lavoro duro non è niente.»',
         'La rovesciata allo Stadium a 2,38 metri (2018)','Un volo irreale contro la Juventus che strappa l’applauso in piedi di tutto lo stadio avversario.','Cristiano Ronaldo bicycle kick Juventus',
         'Ossessionato dalla perfezione fisica, collezionista di supercar, senza tatuaggi per poter donare il sangue regolarmente.',
-        ['A Euro 2020 spostò due bottigliette di bibita in conferenza stampa preferendo l’acqua.','Ha superato i 900 gol ufficiali in carriera diventando il marcatore più prolifico della storia.','Da ragazzino puliva le strade di Madeira e dormiva in un collegio a Lisbona lontano dalla famiglia.'],
+        ['A Euro 2020 spostò due bottigliette di bibita in conferenza stampa preferendo l’acqua.','Nel 2024 ha superato i 900 gol ufficiali in carriera diventando il marcatore più prolifico della storia.','Cresciuto in una famiglia modesta a Madeira, si trasferì giovanissimo a Lisbona nel collegio dello Sporting lontano da casa.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#15803D',skin:'#E0AC69',hair:'#1F1B18',hairStyle:'slick',beard:'none',accessory:'none',num:'7'},'bicycle'),
 
       mkP('best','George Best','Il Quinto Beatle','🇬🇧 Irlanda del Nord','Europa','leggenda',false,'Ala','1963–1984',[10,6,6,10,10,7],
@@ -528,7 +538,7 @@
         '«Quando i gabbiani seguono il peschereccio, è perché pensano che verranno gettate sardine in mare.»',
         'Pallonetto al Sunderland e posa statuaria (1996)','Palla scavalcata sul portiere, colletto alzato e giro lento su se stesso ad ammirare la folla.','Eric Cantona chip Sunderland celebration',
         'Attore di cinema, pittore, poeta ribelle e filosofo teatrale: si ritirò a 30 anni all’apice per seguire l’arte.',
-        ['Nel 1995 rifilò un calcio volante in stile kung-fu a un tifoso che lo insultava a Selhurst Park.','La sua frase sui gabbiani in conferenza stampa durò 10 secondi prima che si alzasse e se ne andasse.','Trasformò il Manchester United di Ferguson in una macchina da titoli.'],
+        ['Nel 1995 rifilò un calcio volante in stile kung-fu a un tifoso che lo insultava a Selhurst Park.','Pronunciò la frase sui gabbiani bevendo un sorso d’acqua prima di alzarsi e lasciare la sala stampa.','Trasformò il Manchester United di Ferguson in una macchina da titoli.'],
         {bg:'#991B1B',jersey:'#DC2626',accent:'#111827',skin:'#F1C27D',hair:'#1F1B18',hairStyle:'short',beard:'stubble',accessory:'collar',num:'7'},'celebrate'),
 
       mkP('ibrahimovic','Zlatan Ibrahimović','Ibracadabra','🇸🇪 Svezia','Europa','leggenda',true,'Attaccante','1999–2023',[9,9,10,9,9,7],
@@ -542,14 +552,14 @@
         '«A volte nel calcio devi solo accarezzare il pallone con l’interno piede.»',
         'Palleggio di spalle e tiro al volo contro lo United (2000)','Spalle alla porta, alza la palla in un tocco e gira un destro imparabile all’incrocio.','Thierry Henry volley Manchester United 2000',
         'Analista TV brillantissimo, icona di stile londinese e simbolo degli Invincibili dell’Arsenal.',
-        ['Fu trasformato da ala a centravanti letale da Arsène Wenger dopo una parentesi difficile alla Juventus.','Fuori dall’Emirates Stadium gli hanno dedicato una statua in bronzo nella sua esultanza scivolata.','Nel 2009 il suo tocco di mano contro l’Irlanda scatenò una polemica internazionale.'],
+        ['Fu trasformato da ala a centravanti letale da Arsène Wenger dopo una parentesi difficile alla Juventus.','Fuori dall’Emirates Stadium gli hanno dedicato una statua in bronzo nella sua esultanza in scivolata.','Nel 2009 il suo tocco di mano contro l’Irlanda scatenò una polemica internazionale.'],
         {bg:'#991B1B',jersey:'#DC2626',accent:'#FFFFFF',skin:'#6F4429',hair:'#111827',hairStyle:'bald',beard:'goatee',accessory:'none',num:'14'},'volley'),
 
       mkP('modric','Luka Modrić','Il Piccolo Mozart','🇭🇷 Croazia','Europa','leggenda',false,'Centrocampista','2003–oggi',[10,8,9,2,10,10],
         '«Non mollare mai: le difficoltà ti rendono indistruttibile.»',
-        'Assist d’esterno destro contro il Chelsea (2022)','Un passaggio trivela telecommandato da 35 metri che spezza la difesa inglese in Champions.','Luka Modric trivela assist Rodrygo Chelsea',
+        'Assist d’esterno destro contro il Chelsea (2022)','Un passaggio trivela telecomandato da 35 metri che spezza la difesa inglese in Champions.','Luka Modric trivela assist Rodrygo Chelsea',
         'Umile, riservato, cresciuto tra le bombe della guerra nei Balcani fino a spezzare il duopolio Messi-CR7 al Pallone d’Oro.',
-        ['Da bambino a 5 anni pascolava le capre tra i lupi sulle montagne croate: un documentario lo filmò per caso.','In Spagna fu votato "peggior acquisto dell’anno" nel 2012 prima di vincere 6 Champions League.','Ha portato la piccola Croazia fino alla finale del Mondiale 2018.'],
+        ['Da bambino a 5 anni pascolava le capre tra i lupi sulle montagne croate: un documentario lo filmò per caso.','In Spagna fu votato "peggior acquisto dell’anno" in un sondaggio online di Marca nel 2012, prima di vincere 6 Champions League.','Ha portato la piccola Croazia fino alla finale del Mondiale 2018.'],
         {bg:'#1E293B',jersey:'#F8FAFC',accent:'#DC2626',skin:'#F5CBA7',hair:'#A17A48',hairStyle:'medium',beard:'none',accessory:'headband',num:'10'},'dribble'),
 
       mkP('iniesta','Andrés Iniesta','Don Andrés','🇪🇸 Spagna','Europa','leggenda',false,'Centrocampista','2002–2024',[10,6,8,2,10,10],
@@ -570,7 +580,7 @@
         '«Il successo non è un caso: è duro lavoro, sacrificio e amore per ciò che fai.»',
         'Sombrero e tiro al volo in finale Mondiale a 17 anni (1958)','Un adolescente umilia la difesa svedese in finale di Coppa del Mondo con una calma surreale.','Pele goal Sweden 1958 World Cup final',
         'Ambasciatore planetario del pallone, musicista per passione, attore in "Fuga per la vittoria" e unico a vincere tre Mondiali.',
-        ['Nel 1969 una sua tournée col Santos in Nigeria fermò per 48 ore la guerra civile del Biafra.','Durante una gara nel 1968 il pubblico chiese e ottenne che l’arbitro revocasse la sua espulsione.','Segnò oltre 1.200 reti tra partite ufficiali e amichevoli in giro per il globo.'],
+        ['Secondo una celebre leggenda (messa però in dubbio da diverse ricerche storiche), la tournée del Santos in Nigeria nel 1969 avrebbe fermato per 48 ore la guerra civile del Biafra.','Durante una gara nel 1968 il pubblico chiese e ottenne che l’arbitro revocasse la sua espulsione.','Segnò oltre 1.200 reti tra partite ufficiali e amichevoli in giro per il globo.'],
         {bg:'#14532D',jersey:'#FACC15',accent:'#15803D',skin:'#5C3A21',hair:'#111827',hairStyle:'short',beard:'none',accessory:'none',num:'10'},'volley'),
 
       mkP('messi','Lionel Messi','La Pulga','🇦🇷 Argentina','Sudamerica','leggenda',false,'Attaccante','2004–oggi',[10,7,9,3,10,9],
@@ -605,7 +615,7 @@
         '«Una punizione dal limite per me è come un calcio di rigore.»',
         'Punizione telecomandata all’incrocio (Udinese 1983)','Barriera inutile: traiettoria perfetta e pubblico friulano in delirio per un fenomeno arrivato in provincia.','Zico punizioni Udinese Flamengo',
         'Gentiluomo amatissimo in Brasile, Friuli e Giappone, dove ha contribuito a far nascere il calcio professionistico locale.',
-        ['Quando la FIGC bloccò il suo trasferimento all’Udinese, i tifosi scesero in piazza gridando "O Zico o Austria!".','Ha segnato oltre 100 gol su calcio di punizione diretto in carriera.','In Giappone ha una statua davanti allo stadio di Kashima per aver fondato la cultura della J-League.'],
+        ['Quando la FIGC bloccò il suo trasferimento all’Udinese, i tifosi scesero in piazza gridando "O Zico o Austria!".','Ha segnato oltre 100 gol su calcio di punizione diretto in carriera tra gare ufficiali e amichevoli.','In Giappone ha una statua davanti allo stadio di Kashima per aver fondato la cultura della J-League.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#111827',skin:'#F1C27D',hair:'#2E1F18',hairStyle:'curly',beard:'none',accessory:'none',num:'10'},'freekick'),
 
       mkP('batistuta','Gabriel Batistuta','Batigol','🇦🇷 Argentina','Sudamerica','leggenda',true,'Attaccante','1988–2005',[8,10,9,4,8,10],
@@ -633,7 +643,7 @@
         '«Il calcio mi ha dato tutto, ora devo restituirlo al mio popolo.»',
         'Coast-to-coast da area a area contro il Verona (1996)','Parte dalla propria area su corner avversario, percorre 90 metri in 14 secondi e segna un gol irreale.','George Weah goal Verona 1996',
         'Unico Pallone d’Oro africano della storia, ha finanziato la nazionale liberiana di tasca propria ed è diventato Presidente della Liberia.',
-        ['Prima di arrivare in Europa lavorava come centralinista telefonico in Liberia.','Nel 1995 dedicò il Pallone d’Oro ad Arsène Wenger, che lo aveva scoperto in Africa.','Nel 2018 è stato eletto 25° Presidente della Repubblica della Liberia.'],
+        ['Prima di arrivare in Europa lavorava come centralinista in Liberia.','Nel 1995 dedicò il Pallone d’Oro ad Arsène Wenger, che lo aveva scoperto in Africa.','Nel 2018 è stato eletto 25° Presidente della Repubblica della Liberia.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#111827',skin:'#4A2C1D',hair:'#111827',hairStyle:'short',beard:'goatee',accessory:'none',num:'9'},'dribble'),
 
       mkP('etoo','Samuel Eto’o','Il Re Leone','🇨🇲 Camerun','Mondo','leggenda',true,'Attaccante','1997–2019',[9,10,9,7,9,9],
@@ -674,7 +684,7 @@
 
       mkP('adriano','Adriano Leite Ribeiro','L’Imperatore','🇧🇷 Brasile','Sudamerica','cult',true,'Attaccante','2000–2016',[9,9,7,9,8,8],
         '«Dopo la morte di mio padre il calcio non aveva più sapore.»',
-        'Cavalcata solitaria da 60 metri contro l’Udinese (2004)','Forza della natura: semina metà squadra friulana e scarica un sinistro da 140 km/h.','Adriano gol Udinese Inter 2004',
+        'Cavalcata solitaria da 60 metri contro l’Udinese (2004)','Forza della natura: semina metà squadra friulana e scarica un sinistro devastante.','Adriano gol Udinese Inter 2004',
         'Potenza di 99 su PES 6, fragilità umana immensa dopo il lutto del padre, feste nelle favelas e affetto eterno dei tifosi nerazzurri.',
         ['Su Pro Evolution Soccer 6 aveva 99 di potenza tiro ed era letteralmente illegale usarlo contro gli amici.','Si presentava agli allenamenti dopo notti difficili e lo staff dell’Inter lo faceva dormire in infermeria per proteggerlo.','È tornato a vivere serenamente vicino alla sua favela Vila Cruzeiro circondato dagli amici d’infanzia.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#8D5524',hair:'#111827',hairStyle:'short',beard:'stubble',accessory:'none',num:'10'},'volley'),
@@ -704,12 +714,12 @@
         '«Sometimes maybe good, sometimes maybe shit!»',
         'Raddoppio feroce su Cristiano Ronaldo (San Siro 2007)','Sotto il diluvio annulla CR7 nella "partita perfetta" del Milan con una carica agonistica irreale.','Gennaro Gattuso sometimes maybe good',
         'Cuore calabrese, sfoghi leggendari in conferenza stampa in inglese maccheronico e rispetto maniacale per i compagni.',
-        ['La sua conferenza stampa da allenatore dell’OFI Creta è diventata uno dei meme sportivi più visti al mondo.','Durante i festeggiamenti del Mondiale 2006 rifilò uno schiaffo d’affetto a Marcello Lippi in diretta TV.','Apre ancora oggi pescherie e parla con la stessa schiettezza del ragazzo di Corigliano Calabro.'],
+        ['La sua conferenza stampa da allenatore dell’OFI Creta è diventata uno dei meme sportivi più visti al mondo.','Durante i festeggiamenti del Mondiale 2006 rifilò uno schiaffo d’affetto a Marcello Lippi in diretta TV.','Ha aperto una nota pescheria-bistrot a Gallarate e parla ancora con la stessa schiettezza del ragazzo di Corigliano Calabro.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#111827',skin:'#E0AC69',hair:'#1F1B18',hairStyle:'short',beard:'full',accessory:'none',num:'8'},'tackle'),
 
       mkP('hubner','Dario Hübner','Tatanka','🇮🇹 Italia','Italia','cult',false,'Attaccante','1987–2011',[7,8,7,7,5,10],
         '«Se non fumo e non bevo un grappino, non rendo.»',
-        'Capocannoniere di Serie A col piccolo Piacenza (2002)','24 gol a 35 anni a pari merito con Trezeguet, battendo tutti i campioni miliardari della Serie A.','Dario Hubner gol Piacenza Brescia',
+        'Capocannoniere di Serie A col piccolo Piacenza (2002)','24 gol a quasi 35 anni a pari merito con Trezeguet, battendo tutti i campioni miliardari della Serie A.','Dario Hubner gol Piacenza Brescia',
         'Ex operaio fabbro, eroe proletario del calcio di provincia: sigarette nell’intervallo, zero procuratori famosi e fiuto del gol pazzesco.',
         ['Prima del calcio faceva il fabbro e l’installatore di infissi in alluminio a Trieste.','Si narra che in panchina al Brescia tenesse il pacchetto di sigarette nascosto nei calzettoni.','È l’unico insieme a Protti ad aver vinto la classifica cannonieri di Serie A, B e C1.'],
         {bg:'#991B1B',jersey:'#DC2626',accent:'#FFFFFF',skin:'#F1C27D',hair:'#3B271A',hairStyle:'short',beard:'stubble',accessory:'none',num:'27'},'volley'),
@@ -732,7 +742,7 @@
         '«La sportività viene prima del gol.»',
         'Palla fermata con le mani a porta vuota (2000)','Con il portiere avversario a terra infortunato, blocca il cross con le mani rinunciando a un gol facilissimo: premio FIFA Fair Play.','Paolo Di Canio fair play Everton West Ham',
         'Genio e sregolatezza: capace del gesto di fair play più celebre d’Inghilterra e di spintoni clamorosi agli arbitri.',
-        ['Nel 1998 spinse a terra l’arbitro Paul Alcock beccandosi 11 giornate di squalifica.','Segnò al Wimbledon un gol al volo in sforbiciata votato tra i più belli della storia della Premier.','A Londra est i tifosi del West Ham gli dedicano ancora oggi cori e murales.'],
+        ['Nel 1998 spinse a terra l’arbitro Paul Alcock beccandosi 11 giornate di squalifica.','Segnò contro il Wimbledon un gol al volo in sforbiciata votato tra i più belli della storia della Premier.','A Londra est i tifosi del West Ham gli dedicano ancora oggi cori e murales.'],
         {bg:'#7C2D12',jersey:'#881337',accent:'#38BDF8',skin:'#F1C27D',hair:'#1F1B18',hairStyle:'short',beard:'none',accessory:'none',num:'10'},'volley'),
 
       mkP('gascoigne','Paul Gascoigne','Gazza','🇬🇧 Inghilterra','Europa','cult',false,'Centrocampista','1985–2004',[9,8,7,10,8,9],
@@ -744,7 +754,7 @@
 
       mkP('vinnie_jones','Vinnie Jones','The Axe','🇬🇧 Galles','Europa','cult',false,'Mediano','1984–1999',[3,10,9,10,6,8],
         '«Non gioco a calcio per farmi degli amici.»',
-        'Espulsione record dopo 3 secondi (1992)','Fischio d’inizio, entrata assassina immediata e record storico del cartellino più rapido.','Vinnie Jones tackles Gascoigne Wimbledon',
+        'Ammonizione record dopo 3 secondi (1992)','Fischio d’inizio, entrata durissima immediata e record storico del cartellino giallo più rapido (12 espulsioni totali in carriera).','Vinnie Jones tackles Gascoigne Wimbledon',
         'Capo della "Crazy Gang" di Wimbledon, immortalato mentre strizza le parti basse a Gascoigne e poi diventato star di Hollywood con Guy Ritchie.',
         ['La foto in cui afferra Gazza nei pantaloncini nel 1988 è una delle immagini più iconiche del calcio inglese.','Fu scoperto dal regista Guy Ritchie e recitò in "Lock & Stock" e "Snatch".','Prima di diventare professionista lavorava come muratore nei cantieri.'],
         {bg:'#1E3A8A',jersey:'#1D4ED8',accent:'#FACC15',skin:'#F5CBA7',hair:'#3B271A',hairStyle:'short',beard:'stubble',accessory:'none',num:'4'},'tackle'),
@@ -753,14 +763,14 @@
         '«Cosa sarei diventato se non fossi stato un calciatore? Vergine.»',
         'Esultanza del Robot & rovesciate da 2,01 metri','Altezza da pivot NBA, tocco da trequartista e la danza robotica più famosa della Premier League.','Peter Crouch robot dance bicycle kick',
         'Autoironia britannica allo stato puro, conduttore di un podcast popolarissimo e marito della modella Abbey Clancy.',
-        ['La sua battuta "sarei rimasto vergine" è votata ogni anno la miglior risposta nella storia delle interviste sportive.','Detiene uno dei record storici di gol di testa in Premier League.','Comprò una Ferrari e la rivendette dopo due giorni dopo aver incrociato lo sguardo sprezzante di Roy Keane al semaforo.'],
+        ['La sua battuta "sarei rimasto vergine" è votata ogni anno la miglior risposta nella storia delle interviste sportive.','Detiene uno dei record storici di gol di testa in Premier League.','Comprò una Aston Martin e la rivendette quella stessa settimana (rimettendoci 25.000 sterline) dopo aver incrociato lo sguardo sprezzante di Roy Keane al semaforo.'],
         {bg:'#991B1B',jersey:'#DC2626',accent:'#FFFFFF',skin:'#F5CBA7',hair:'#6B4423',hairStyle:'short',beard:'none',accessory:'none',num:'15'},'celebrate'),
 
       mkP('gravesen','Thomas Gravesen','Mad Dog','🇩🇰 Danimarca','Europa','cult',false,'Mediano','1995–2008',[5,10,7,10,5,7],
         '«Al Real Madrid pensavano avessi firmato per sbaglio, ma io picchiavo tutti lo stesso.»',
         'La "Gravesinha" col ginocchio al Real Madrid (2005)','Un dribbling involontario finendo con un ginocchio a terra diventato leggenda virale.','Thomas Gravesen Gravesinha Real Madrid',
-        'Si è ritirato a 32 anni, ha investito i risparmi, si è trasferito a Las Vegas e ha costruito un impero da 100 milioni tra finanza e poker.',
-        ['In allenamento al Real Madrid litigò a pugni con Robinho costringendo Capello a cacciarlo.','Con l’Everton lanciò fuochi d’artificio nello spogliatoio verso i compagni per scherzo.','Dopo il ritiro sparì dai radar per diventare un magnate multimilionario a Las Vegas.'],
+        'Si è ritirato a 32 anni e si è trasferito a Las Vegas: secondo quanto riportato dalla stampa avrebbe costruito un patrimonio da circa 100 milioni tra finanza e poker.',
+        ['In allenamento al Real Madrid litigò a pugni con Robinho costringendo Capello a cacciarlo.','Con l’Everton lanciò fuochi d’artificio nello spogliatoio verso i compagni per scherzo.','Dopo il ritiro sparì dai radar per godersi una nuova vita da milionario a Las Vegas.'],
         {bg:'#1E293B',jersey:'#F8FAFC',accent:'#1E3A8A',skin:'#F5CBA7',hair:'#111827',hairStyle:'bald',beard:'none',accessory:'none',num:'16'},'chaos'),
 
       mkP('keane','Roy Keane','Keano','🇮🇪 Irlanda','Europa','cult',false,'Mediano','1989–2006',[6,10,10,9,6,9],
@@ -774,13 +784,13 @@
         '«Per vincere farei qualsiasi cosa in campo.»',
         'Parata sulla linea al 120° contro il Ghana (2010)','Respinge un gol fatto con entrambe le mani, viene espulso, Gyan sbaglia il rigore e l’Uruguay vola in semifinale.','Luis Suarez handball Ghana 2010',
         'Fuori dal campo padre amorevole e tranquillo, sul prato si trasforma in un agonista estremo celebre per tre morsi storici.',
-        ['Ha morso in diretta mondiale tre avversari diversi: Bakkal, Ivanović e Giorgio Chiellini.','Segnò una tripletta spettacolare contro il Norwich quasi da centrocampo in Premier League.','Vinse la Scarpa d’Oro europea nell’era di Messi e Cristiano Ronaldo.'],
+        ['Ha morso in diretta mondiale tre avversari diversi: Bakkal, Ivanović e Giorgio Chiellini.','Segnò un poker spettacolare contro il Norwich (con un gol al volo da quasi 40 metri) in Premier League.','Vinse la Scarpa d’Oro europea nell’era di Messi e Cristiano Ronaldo.'],
         {bg:'#0284C7',jersey:'#38BDF8',accent:'#111827',skin:'#F1C27D',hair:'#1F1B18',hairStyle:'short',beard:'stubble',accessory:'none',num:'9'},'chaos'),
 
       mkP('higuita','René Higuita','El Loco','🇨🇴 Colombia','Sudamerica','cult',false,'Portiere','1985–2009',[8,7,7,10,9,8],
         '«Gli errori dei portieri li vedono tutti, le mie follie ancora di più.»',
         'La Parata dello Scorpione a Wembley (1995)','Si tuffa in avanti lasciando passare il pallone sopra la testa per respingerlo con entrambi i tacchi.','Rene Higuita scorpion kick Wembley 1995',
-        'Portiere-attaccante da 43 gol in carriera, amico di Pablo Escobar (fatto che gli costò il carcere) e icona assoluta di pazzia calcistica.',
+        'Portiere-attaccante da 41 gol ufficiali in carriera, amico di Pablo Escobar (fatto che gli costò il carcere) e icona assoluta di pazzia calcistica.',
         ['Al Mondiale 1990 uscì fino a centrocampo per dribblare Roger Milla, perse palla ed eliminò la Colombia.','Nel 1993 finì in carcere per aver mediato il rilascio della figlia rapita di un narcotrafficante.','Nel 2005 si sottopose a un reality TV di chirurgia plastica in Colombia cambiando completamente volto.'],
         {bg:'#854D0E',jersey:'#FACC15',accent:'#1D4ED8',skin:'#C68642',hair:'#111827',hairStyle:'curly',beard:'mustache',accessory:'gloves',num:'1'},'save'),
 
@@ -800,7 +810,7 @@
 
       mkP('campos','Jorge Campos','El Brody','🇲🇽 Messico','Mondo','cult',false,'Portiere / Punta','1988–2004',[8,7,7,10,10,8],
         '«Se non segnano i miei compagni, tolgo i guanti e vado io.»',
-        'Portiere fluo che gioca centravanti nella stessa gara','Alto 1,68m, disegnava da sé divise psichedeliche anni ’90 e segnò 46 gol giocando il secondo tempo da punta.','Jorge Campos highlights goals saves',
+        'Portiere fluo che gioca centravanti nella stessa gara','Alto 1,68m, disegnava da sé divise psichedeliche anni ’90 e segnò oltre 38 gol ufficiali giocando spesso anche da punta.','Jorge Campos highlights goals saves',
         'Surfista di Acapulco, stilista delle proprie maglie fluorescenti e personaggio amatissimo della TV messicana.',
         ['Al Pumas iniziava la partita in porta e spesso nel secondo tempo cambiava maglia andando a fare l’attaccante.','Ispirò le sue divise fluo ai colori delle tavole da surf delle spiagge di Acapulco.','È l’ispirazione reale del portiere acrobatico Ricardo Espadas nel manga Holly e Benji.'],
         {bg:'#0F766E',jersey:'#EC4899',accent:'#FACC15',skin:'#C68642',hair:'#111827',hairStyle:'medium',beard:'none',accessory:'gloves',num:'1'},'save'),
@@ -814,9 +824,9 @@
 
       mkP('kingkazu','Kazuyoshi Miura','King Kazu','🇯🇵 Giappone','Mondo','cult',false,'Attaccante','1986–oggi',[6,8,8,7,9,10],
         '«Smetterò di giocare solo quando morirò sul campo.»',
-        'La Kazu Dance a quasi 60 anni suonati','Professionista da cinque decenni diversi (dagli anni ’80 agli anni ’20), ancora in campo con passione eterna.','Kazuyoshi Miura Kazu Dance highlights',
+        'La Kazu Dance a 59 anni suonati','Professionista da cinque decenni diversi (dagli anni ’80 agli anni ’20), ancora in campo con passione eterna.','Kazuyoshi Miura Kazu Dance highlights',
         'Partito per il Brasile a 15 anni senza soldi né portoghese, primo giapponese in Serie A col Genoa e icona di longevità mondiale.',
-        ['Al derby di Genova del 1994 segnò un gol storico con una frattura al setto nasale subita scontrandosi con Baresi.','Ha firmato contratti da professionista superando i 58 anni d’età.','È il modello a cui si è ispirato l’autore di Captain Tsubasa per la storia del viaggio in Brasile.'],
+        ['Al derby di Genova del 1994 segnò un gol storico con una frattura al setto nasale subita scontrandosi con Baresi.','Ha firmato contratti da professionista fino a 59 anni d’età (passando al Fukushima United nel 2026).','È il modello a cui si è ispirato l’autore di Captain Tsubasa per la storia del viaggio in Brasile.'],
         {bg:'#1E3A8A',jersey:'#2563EB',accent:'#FFFFFF',skin:'#F5CBA7',hair:'#111827',hairStyle:'short',beard:'none',accessory:'none',num:'11'},'celebrate'),
 
       mkP('socrates','Sócrates','Il Dottore','🇧🇷 Brasile','Sudamerica','cult',false,'Centrocampista','1974–1989',[10,6,10,8,10,10],
@@ -860,7 +870,7 @@
         '«Pronto Mister Souness? Sono George Weah, metta in campo mio cugino!»',
         '53 minuti leggendari in Premier League (1996)','Entra al posto di Le Tissier nel Southampton grazie a una telefonata truffa, vaga per il campo come Bambi sul ghiaccio e viene sostituito.','Ali Dia Southampton 1996 full match',
         'Autore della più grande truffa della storia della Premier League: un amico finse di essere George Weah al telefono con Graeme Souness.',
-        ['Matt Le Tissier disse: "Correva sul campo come Bambi sul ghiaccio, è stato imbarazzante ma geniale".','Prima di uscire sostituì persino un tiro sbilenco che quasi beffò il portiere del Leeds.','Il giorno dopo sparì dal centro sportivo lasciando il conto dell’hotel da pagare e si laureò in economia.'],
+        ['Matt Le Tissier disse: "Correva sul campo come Bambi sul ghiaccio, è stato imbarazzante ma geniale".','Prima di uscire scagliò persino un tiro sbilenco che costrinse il portiere del Leeds alla parata.','Dopo un’altra prova opaca con le riserve del Chelsea lasciò il club; si è poi laureato in economia lavorando in Qatar.'],
         {bg:'#991B1B',jersey:'#DC2626',accent:'#FFFFFF',skin:'#4A2C1D',hair:'#111827',hairStyle:'short',beard:'none',accessory:'none',num:'33'},'chaos'),
 
       mkP('kaiser','Carlos Kaiser','Il Forrest Gump del Calcio','🇧🇷 Brasile','Sudamerica','bidone',false,'Attaccante fantasma','1979–1992',[2,1,5,10,8,4],
@@ -887,8 +897,8 @@
       mkP('gresko','Vratislav Greško','L’Incubo del 5 Maggio','🇸🇰 Slovacchia','Europa','bidone',true,'Terzino','1995–2015',[3,6,4,8,4,6],
         '«Quella giornata me la ricorderanno finché vivo.»',
         'Il retropassaggio suicida di Lazio-Inter (5 Maggio 2002)','Un colpo di testa all’indietro sciagurato regala a Poborský il gol del 2-2 che costa lo Scudetto all’Inter.','Vratislav Gresko 5 maggio 2002 Lazio Inter',
-        'Simbolo involontario della tragedia sportiva nerazzurra del 2002, poi diventato attore teatrale e ristoratore in Slovacchia.',
-        ['È diventato un modo di dire a Milano ogni volta che un difensore fa un retropassaggio rischioso.','L’Inter lo vendette pochi mesi dopo quel pomeriggio all’Olimpico senza mai voltarsi indietro.','Dopo il calcio ha aperto un teatro e un ristorante nel suo paese ritrovando il sorriso.'],
+        'Simbolo involontario della tragedia sportiva nerazzurra del 2002, poi diventato imprenditore culturale: ha aperto un teatro (il Divadlo U Greškov) e un emporio in Slovacchia.',
+        ['È diventato un modo di dire a Milano ogni volta che un difensore fa un retropassaggio rischioso.','L’Inter lo vendette pochi mesi dopo quel pomeriggio all’Olimpico senza mai voltarsi indietro.','Dopo il calcio gestisce con la moglie il teatro Divadlo U Greškov e un negozio di alimentari a Tajov.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#F5CBA7',hair:'#6B4423',hairStyle:'medium',beard:'none',accessory:'none',num:'24'},'chaos'),
 
       mkP('pancev','Darko Pančev','Il Ramarro','🇲🇰 Macedonia','Europa','bidone',true,'Attaccante','1982–1997',[5,4,5,7,5,6],
@@ -917,7 +927,7 @@
         '«Non stavo dormendo in panchina, avevo solo chiuso gli occhi!»',
         'Pisolino in panchina al Real Madrid (2009)','Arrivato a sorpresa dal West Ham, gioca 54 minuti totali e viene ripreso dalle telecamere mentre sonnecchia in panchina.','Julien Faubert Real Madrid sleeping bench',
         'Uno dei trasferimenti più inspiegabili nella storia del Real Madrid: saltò persino un allenamento pensando fosse giorno libero.',
-        ['Quando il suo agente gli disse "Ti vuole il Real Madrid", lui gli riattaccò il telefono credendo fosse uno scherzo.','Saltò una seduta di allenamento del Real perché si era convinto che fosse giornata di riposo.','Di Stefano gli consegnò la maglia bianca del Madrid davanti a giornalisti completamente spiazzati.'],
+        ['Quando il suo agente gli disse "Ti vuole il Real Madrid", lui gli riattaccò il telefono credendo fosse uno scherzo.','Saltò una seduta di allenamento del Real perché si era convinto che fosse giornata di riposo.','Di Stéfano gli consegnò la maglia bianca del Madrid davanti a giornalisti completamente spiazzati.'],
         {bg:'#1E293B',jersey:'#F8FAFC',accent:'#1E3A8A',skin:'#C68642',hair:'#111827',hairStyle:'short',beard:'goatee',accessory:'none',num:'18'},'chaos'),
 
       mkP('woodgate','Jonathan Woodgate','L’Esordio Maledetto','🇬🇧 Inghilterra','Europa','bidone',false,'Difensore','1998–2016',[5,7,5,8,5,6],
@@ -930,7 +940,7 @@
       mkP('bebe','Bebé','Il Mistero di Ferguson','🇵🇹 Portogallo','Europa','bidone',false,'Ala','2009–oggi',[5,7,5,9,5,8],
         '«Nemmeno io capivo cosa ci facessi all’Old Trafford.»',
         'Cross telefonati direttamente in tribuna (2010)','Alex Ferguson lo compra per 9 milioni senza averlo mai visto giocare dal vivo; entra e spedisce ogni cross sul secondo anello.','Bebe Manchester United crosses',
-        'Storia umana toccante: cresciuto in un orfanotrofio di Lisbona, giocò la Coppa del Mondo dei Senzatetto prima del salto surreale allo United.',
+        'Storia umana toccante: cresciuto in un orfanotrofio di Lisbona, ha partecipato a un torneo europeo di calcio di strada per senzatetto prima del salto surreale allo United.',
         ['Sir Alex Ferguson ammise che Bebé fu l’unico acquisto della sua carriera fatto senza averlo mai visto nemmeno in video.','Prima della Premier League giocava nella terza serie portoghese dopo aver vissuto in strada.','Si è poi riscattato diventando un cult hero della Liga spagnola con punizioni potentissime al Rayo Vallecano.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#FFFFFF',skin:'#8D5524',hair:'#111827',hairStyle:'short',beard:'none',accessory:'none',num:'33'},'chaos'),
 
@@ -938,7 +948,7 @@
         '«A Madrid avevo 20 anni, soldi infiniti e mille tentazioni.»',
         'Schianto contro un’auto della polizia alle 4 di notte','Miglior giocatore dell’Europeo U21 2007, si perde tra notti madrilene, musica rap e una bancarotta clamorosa.','Royston Drenthe Real Madrid highlights',
         'Rapper, attore di serie TV poliziesche, proprietario di negozi di abbigliamento e simbolo di talento sprecato troppo presto.',
-        ['Appena arrivato al Real Madrid andò a sbattere con la sua Audi contro una volante della polizia spagnola.','Incise un singolo rap intitolato "Tak Taki" mentre era ancora sotto contratto da calciatore.','Nel 2020 è stato dichiarato bancarotta in Olanda prima di reinventarsi in TV e nelle serie dilettantistiche.'],
+        ['Appena arrivato al Real Madrid andò a sbattere con la sua Audi contro una volante della polizia spagnola.','Incise un singolo rap intitolato "Tak Taki" mentre era ancora sotto contratto da calciatore.','Nel 2020 è stato dichiarato in bancarotta in Olanda prima di reinventarsi in TV e nelle serie dilettantistiche.'],
         {bg:'#1E293B',jersey:'#F8FAFC',accent:'#F97316',skin:'#5C3A21',hair:'#111827',hairStyle:'braids',beard:'goatee',accessory:'none',num:'15'},'chaos'),
 
       mkP('saadi_gaddafi','Al-Saadi Gheddafi','Il Presidente in Panchina','🇱🇾 Libia','Mondo','bidone',false,'Attaccante (?)','2003–2007',[1,2,3,10,6,3],
@@ -946,7 +956,7 @@
         '15 minuti in Serie A con guardie del corpo al seguito','Figlio del dittatore libico, tesserato da Perugia, Udinese e Sampdoria: 2 presenze totali e una squalifica per doping.',
         'Al Saadi Gheddafi Perugia Juventus 2004',
         'Arrivava agli allenamenti in elicottero, prenotò un intero piano d’albergo a Perugia e assunse Ben Johnson come personal trainer.',
-        ['Col Perugia giocò 15 minuti contro la Juventus venendo accolto dal boato ironico di tutto lo stadio Curi.','Alla Sampdoria non giocò neppure un minuto ufficiale in un’intera stagione.','Pur non giocando mai, venne squalificato per doping dopo un controllo post-panchina.'],
+        ['Col Perugia giocò 15 minuti contro la Juventus venendo accolto dal boato ironico di tutto lo stadio Curi.','Alla Sampdoria non giocò neppure un minuto ufficiale in un’intera stagione.','Pur non avendo ancora debuttato in campo, venne squalificato per doping dopo un controllo post-panchina.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#FFFFFF',skin:'#C68642',hair:'#111827',hairStyle:'short',beard:'goatee',accessory:'none',num:'19'},'chaos'),
 
       mkP('esnaider','Juan Esnáider','Il Fantasma di Torino','🇦🇷 Argentina','Sudamerica','bidone',false,'Attaccante','1990–2005',[5,8,5,9,6,6],
@@ -967,28 +977,28 @@
         '«A 14 anni mi chiedevano di salvare il calcio americano.»',
         'Esordio tra i pro a 14 anni e giro del mondo in 15 club','Schiacciato dal peso di spot pubblicitari con Pelé prima ancora di prendere la patente, finì a giocare in quarta serie svedese.','Freddy Adu 14 year old debut MLS',
         'Simbolo globale delle "giovani promesse" bruciate dal marketing, oggi racconta con serenità come sopravvivere all’hype.',
-        ['A 14 anni era già il giocatore più pagato dell’intera MLS e testimonial Nike accanto a Pelé.','Su Football Manager 2005 era il talento più acquistato al mondo da milioni di giocatori.','Ha cambiato 15 squadre in 9 paesi diversi promuovendo persino aspirapolveri su Instagram.'],
+        ['A 14 anni era già il giocatore più pagato dell’intera MLS e testimonial Nike accanto a Pelé.','Su Football Manager 2005 era il talento più acquistato al mondo da milioni di giocatori.','Ha cambiato 15 squadre in 9 paesi diversi promuovendo persino aspirapolveri Hoover su Twitter.'],
         {bg:'#1E3A8A',jersey:'#FFFFFF',accent:'#DC2626',skin:'#4A2C1D',hair:'#111827',hairStyle:'short',beard:'none',accessory:'none',num:'9'},'dribble'),
 
       // --- 20 NUOVI PROFILI: 11 INTER / EX-INTER + 9 EXTRA-CAMPO CELEBRI ---
       mkP('hakimi','Achraf Hakimi','Il Treno Nullatenente','🇲🇦 Marocco','Mondo','cult',true,'Esterno','2017–oggi',[8,8,7,9,9,8],
         '«Mia madre si è sacrificata per me: tutto quello che ho è suo.»',
         'Cavalcata da 36 km/h e cucchiaio alla Spagna (Mondiale 2022)','Freccia supersonica nello Scudetto dell’Inter e glaciale nel rigore che elimina la Spagna in Qatar.','Achraf Hakimi Morocco Spain panenka Inter',
-        'Salito alle cronache mondiali durante il divorzio dall’attrice Hiba Abouk: secondo i media risultava nullatenente avendo intestato l’intero patrimonio e lo stipendio alla madre.',
-        ['Durante la causa di divorzio nel 2023 esplose la notizia virale che gran parte dei suoi beni e conti fossero intestati a mamma Saida.','Dopo ogni vittoria del Marocco al Mondiale 2022 correva in tribuna ad abbracciare e baciare la madre in diretta planetaria.','Con l’Inter di Conte vinse lo Scudetto 2021 segnando 7 gol e 10 assist da esterno a tutta fascia.'],
+        'Salito alle cronache mondiali durante il divorzio dall’attrice Hiba Abouk: secondo quanto riportato dai media, gran parte dei suoi beni risultava intestata alla madre.',
+        ['Durante la causa di divorzio nel 2023 divenne virale la notizia secondo cui il suo patrimonio e i conti sarebbero stati intestati a mamma Saida.','Dopo ogni vittoria del Marocco al Mondiale 2022 correva in tribuna ad abbracciare e baciare la madre in diretta planetaria.','Con l’Inter di Conte vinse lo Scudetto 2021 segnando 7 gol e 10 assist da esterno a tutta fascia.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#E0AC69',hair:'#111827',hairStyle:'short',beard:'stubble',accessory:'none',num:'2'},'panenka'),
 
       mkP('bastoni','Alessandro Bastoni','Basto','🇮🇹 Italia','Italia','cult',true,'Difensore','2016–oggi',[8,8,8,7,9,8],
         '«Difendere è un’arte, ma oggi devi sapere anche inventare.»',
         'Lancio millimetrico di 50 metri per Barella (Inter-Juve 2021)','Braccetto mancino che gioca da regista aggiunto, pilastro dell’Inter della Seconda Stella e dell’Italia campione d’Europa.','Alessandro Bastoni assist Barella Inter Juventus',
-        'Finito sulle pagine di gossip e cronaca rosa per le indiscrezioni sul cosiddetto "caso escort" rimbalzato tra stampa e social, oltre a essere uno dei volti più seguiti della nuova Inter.',
-        ['Il suo nome finì al centro di un acceso caso mediatico e gossip legato a presunte chat ed escort circolate online.','In campo resta un innovatore assoluto del ruolo di difensore centrale di sinistra a piede invertito.','Durante i festeggiamenti della Seconda Stella dell’Inter è stato uno dei trascinatori del pullman scoperto a Milano.'],
+        'Nel giugno 2026 è stato indagato dalla Procura di Milano nell’ambito di un’inchiesta su una società di eventi ed escort: l’ipotesi è stata respinta sia dal difensore sia dalla giovane coinvolta.',
+        ['Nel 2026 il suo nome è finito al centro dell’inchiesta milanese su un’agenzia di eventi ed escort, con la difesa e la stessa testimone che hanno escluso rapporti sessuali.','In campo resta un innovatore assoluto del ruolo di difensore centrale di sinistra a piede invertito.','Durante i festeggiamenti della Seconda Stella dell’Inter è stato uno dei trascinatori del pullman scoperto a Milano.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#F5CBA7',hair:'#6B4423',hairStyle:'short',beard:'stubble',accessory:'none',num:'95'},'tackle'),
 
       mkP('nainggolan','Radja Nainggolan','Il Ninja','🇧🇪 Belgio','Europa','cult',true,'Centrocampista','2006–oggi',[7,10,8,10,7,8],
         '«Sono un essere umano, non un robot: se voglio fumare, fumo.»',
         'Missili terra-aria da 30 metri e scivolate furiose','Un motore instancabile capace di segnare gol impossibili da fuori area dopo notti leggendarie.','Radja Nainggolan best goals Inter Roma',
-        'Capodanno in diretta Instagram tra sigarette, bestemmie e brindisi, svapo in panchina in Belgio e un arresto clamoroso per vicende extra-campo nel 2025.',
+        'Capodanno in diretta Instagram tra sigarette, bestemmie e brindisi, svapo in panchina in Belgio e l’arresto nel gennaio 2025 nell’ambito di un’inchiesta su narcotraffico e riciclaggio (accuse respinte dalla difesa).',
         ['Al Capodanno 2018 trasmise una diretta Instagram memorabile tra alcol e sigarette che gli costò una multa dalla Roma.','In Belgio fu sospeso dall’Anversa dopo essere stato pizzicato a fumare una sigaretta elettronica in panchina prima della gara.','All’Inter fu voluto fortemente da Spalletti, segnando il gol decisivo contro l’Empoli che valse la Champions 2019.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#E0AC69',hair:'#FACC15',hairStyle:'mohawk',beard:'stubble',accessory:'none',num:'14'},'volley'),
 
@@ -1001,9 +1011,9 @@
 
       mkP('vidal','Arturo Vidal','King Arturo','🇨🇱 Cile','Sudamerica','cult',true,'Centrocampista','2005–oggi',[7,10,8,10,7,9],
         '«In campo lascio il sangue, fuori mi godo la vita.»',
-        'Incornata contro la Juventus da ex con l’Inter (2021)','Bacia lo stemma nerazzurro (o quasi per sbaglio quello della Juve al pre-gara!) e indirizza lo Scudetto di Conte.','Arturo Vidal gol Inter Juventus 2021',
+        'Incornata contro la Juventus da ex con l’Inter (2021)','Sblocca il Derby d’Italia decisivo per lo Scudetto di Conte dopo un abbraccio a Chiellini finito sotto polemica social.','Arturo Vidal gol Inter Juventus 2021',
         'Ferrari distrutta in stato di ebbrezza durante la Copa América 2015, rissa in discoteca a Monaco e un cavallo da corsa chiamato come lui.',
-        ['Durante la Copa América 2015 si schiantò con la sua Ferrari rossa: pianse in conferenza stampa e poi vinse il torneo.','A Monaco di Baviera fu condannato a una maxi multa per una rissa con bottiglia in un locale notturno.','Prima di Inter-Juventus del 2021 baciò lo stemma della Juve sul petto di Chiellini scatenando i social prima di segnare il vantaggio.'],
+        ['Durante la Copa América 2015 si schiantò con la sua Ferrari rossa: pianse in conferenza stampa e poi vinse il torneo.','A Monaco di Baviera fu condannato a una maxi multa per una rissa con bottiglia in un locale notturno.','Prima di Inter-Juventus del 2021 fu ripreso mentre baciava vicino allo stemma della Juve abbracciando Chiellini: lui smentì subito ribadendo il rispetto per l’Inter, prima di segnare il vantaggio.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#E0AC69',hair:'#111827',hairStyle:'mohawk',beard:'goatee',accessory:'none',num:'22'},'header'),
 
       mkP('sneijder','Wesley Sneijder','Lo Sniper','🇳🇱 Olanda','Europa','leggenda',true,'Trequartista','2002–2019',[10,7,9,8,9,8],
@@ -1037,15 +1047,15 @@
       mkP('gabigol','Gabigol','Il Fenomeno di Instagram','🇧🇷 Brasile','Sudamerica','bidone',true,'Attaccante','2013–oggi',[6,5,5,10,8,5],
         '«Non ho mai capito perché a Milano non mi facessero giocare.»',
         'Presentazione da rockstar all’Auditorium e 1 solo gol (2016)','Presentato all’Inter in stile Ronaldo il Fenomeno, segna un solo gol a Bologna per poi tornare in Brasile e diventare re del Flamengo.','Gabigol Inter gol Bologna Flamengo Libertadores',
-        'Pizzicato dalla polizia nascosto sotto un tavolo in un casinò clandestino durante il lockdown in Brasile e squalificato per vicende antidoping.',
+        'Pizzicato dalla polizia nascosto sotto un tavolo in un casinò clandestino durante il lockdown in Brasile e sospeso per antidoping nel 2024 (squalifica annullata dal TAS nel luglio 2025).',
         ['L’Inter organizzò una presentazione hollywoodiana in un teatro di Milano: giocò appena 111 minuti in Serie A.','Nel 2021 la polizia di San Paolo fece irruzione in un casinò illegale trovandolo nascosto sotto un tavolo con la mascherina.','Tornato al Flamengo ha segnato una doppietta in 3 minuti nella finale di Copa Libertadores 2019 diventando un dio locale.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#C68642',hair:'#FACC15',hairStyle:'short',beard:'goatee',accessory:'none',num:'96'},'celebrate'),
 
       mkP('quaresma','Ricardo Quaresma','Il Mustang della Trivela','🇵🇹 Portogallo','Europa','bidone',true,'Ala','2001–2022',[9,5,5,9,10,6],
         '«Perché usare il sinistro quando esiste la trivela?»',
-        'Esterno destro "Trivela" e Bidone d’Oro (2008)','Voluto da Mourinho all’Inter per 25 milioni, incanta solo con l’esterno destro ma fallisce a San Siro vincendo il Bidone d’Oro.','Ricardo Quaresma trivela goals Inter Portugal',
+        'Esterno destro "Trivela" e Bidone d’Oro (2008)','Voluto da Mourinho all’Inter per quasi 25 milioni (18,6 più il giovane Pelé), incanta solo con l’esterno destro ma fallisce a San Siro vincendo il Bidone d’Oro.','Ricardo Quaresma trivela goals Inter Portugal',
         'Esteta ribelle, tatuaggi a lacrima sul viso, zero voglia di difendere ma capace di vincere l’Europeo 2016 col Portogallo da protagonista.',
-        ['All’esordio con l’Inter contro il Catania provocò un autogol proprio con una trivela scatenando illusioni durate una settimana.','Mourinho disse che doveva ancora imparare "la gioia di lavorare per la squadra" prima di cederlo al Chelsea.','Ha segnato più gol di esterno destro di quasi chiunque nella storia del calcio moderno.'],
+        ['All’esordio con l’Inter contro il Catania (13 settembre 2008) una sua trivela deviata da Mascara firmò il pareggio: ufficialmente accreditata come suo unico gol in Serie A con i nerazzurri, anche se diversi tabellini la registrarono come autogol di Mascara.','Mourinho disse che doveva ancora imparare "la gioia di lavorare per la squadra" prima di cederlo al Chelsea.','Ha segnato più gol di esterno destro di quasi chiunque nella storia del calcio moderno.'],
         {bg:'#0F1B3D',jersey:'#1D4ED8',accent:'#111827',skin:'#E0AC69',hair:'#111827',hairStyle:'mohawk',beard:'stubble',accessory:'none',num:'77'},'freekick'),
 
       // --- 9 NUOVI PROFILI EXTRA-CAMPO CELEBRI ---
@@ -1074,7 +1084,7 @@
         '«Da Liverpool mi sono portato dietro solo fame e pugni.»',
         'Rovesciata nel derby di Manchester (2011)','Volo acrobatico sul cross di Nani che decide il derby all’Old Trafford in uno dei gol più belli della Premier.','Wayne Rooney bicycle kick Manchester City 2011',
         'Tabloid inglesi impazziti tra feste, notti nei pub, trapianto di capelli annunciato con autoironia su Twitter e un KO scherzoso in cucina con Bardsley.',
-        ['Nel 2015 finì online un video in cui l’amico Phil Bardsley lo mandava al tappeto in un incontro di boxe in cucina: la domenica dopo segnò ed esultò simulando il KO.','Annunciò su Twitter il proprio trapianto di capelli scrivendo: "Stavo diventando calvo a 25 anni, perché no?".','Esordì in Premier a 16 anni interrompendo la striscia di 30 partite senza sconfitte dell’Arsenal con un gol da 30 metri.'],
+        ['Nel 2015 finì online un video in cui l’amico Phil Bardsley lo mandava al tappeto in un incontro di boxe in cucina: nella gara successiva contro il Tottenham segnò ed esultò simulando il KO.','Annunciò su Twitter il proprio trapianto di capelli scrivendo: "Stavo diventando calvo a 25 anni, perché no?".','Esordì in Premier a 16 anni interrompendo la striscia di 30 partite senza sconfitte dell’Arsenal con un gol da 30 metri.'],
         {bg:'#7F1D1D',jersey:'#DC2626',accent:'#FFFFFF',skin:'#F5CBA7',hair:'#6B4423',hairStyle:'short',beard:'stubble',accessory:'captain',num:'10'},'bicycle'),
 
       mkP('walker','Kyle Walker','Il Fulmine delle Doppie Vite','🇬🇧 Inghilterra','Europa','cult',false,'Terzino','2008–oggi',[6,9,8,10,7,6],
@@ -1089,7 +1099,7 @@
         '«Hai scambiato una Ferrari per una Twingo? Allora arrivo in Twingo!»',
         'La "Manita" al Real Madrid & arrivo in Renault Twingo','Cinque dita alzate al Camp Nou dopo il 5-0 al Real, poi risposta geniale in diretta allo sfottò musicale di Shakira.','Gerard Pique Twingo Kings League',
         'Separazione esplosiva con Shakira (con hit mondiale dedicata a lui e alla nuova compagna Clara Chía), patron della Kings League e imprenditore vulcanico.',
-        ['Dopo che Shakira cantò "Hai scambiato un Rolex per un Casio e una Ferrari per una Twingo", lui strinse uno sponsor con Casio e arrivò allo stadio guidando una Twingo.','Secondo la stampa spagnola Shakira scoprì il tradimento notando un vasetto di marmellata consumato in frigo.','Ha creato la Kings League, un torneo di calcio a 7 con regole da videogioco seguito da milioni di giovani.'],
+        ['Dopo che Shakira cantò "Hai scambiato un Rolex per un Casio e una Ferrari per una Twingo", lui sfoggiò ironicamente un Casio in diretta (senza vero contratto di sponsorizzazione, poi smentito dal brand) e arrivò alla Kings League in Twingo.','Secondo i gossip della stampa spagnola, Shakira avrebbe sospettato il tradimento notando un vasetto di marmellata consumato in frigo.','Ha creato la Kings League, un torneo di calcio a 7 con regole da videogioco seguito da milioni di giovani.'],
         {bg:'#1E3A8A',jersey:'#1D4ED8',accent:'#B91C1C',skin:'#F5CBA7',hair:'#3B271A',hairStyle:'short',beard:'full',accessory:'none',num:'3'},'celebrate'),
 
       mkP('ashley_cole','Ashley Cole','Cashley','🇬🇧 Inghilterra','Europa','cult',false,'Terzino','1999–2019',[7,9,7,10,7,6],
@@ -1366,6 +1376,7 @@
       document.getElementById('app-footer').innerHTML = `
         <p class="font-editorial text-sm text-stadium-900/80 mb-1">${t('footerLine1')}</p>
         <p>${t('footerLine2')}</p>
+        <p class="mt-2 font-semibold text-stadium-900/75">Da un'idea di Nicola Cavani</p>
       `;
     }
 
@@ -1843,7 +1854,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- Controlli -->
             <div class="lg:col-span-5 bg-white/92 rounded-3xl p-5 border border-ivory-200 shadow-sm space-y-5">
-              <!-- 1. Picker 80 Calciatori -->
+              <!-- 1. Picker 100 Calciatori -->
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
                   <label class="text-xs font-extrabold uppercase text-stadium-900/70">${t('polStep1')}</label>
@@ -2218,7 +2229,7 @@
     }
 
     // =========================================================================
-    // 9B. SISTEMA CONDIVISIONE MOBILE (WHATSAPP, TELEGRAM, WEB SHARE API + PNG)
+    // 9B. SISTEMA CONDIVISIONE MOBILE (IMMAGINE DIRETTA VIA WEB SHARE API & CLIPBOARD)
     // =========================================================================
     const shareState = {
       type: 'player', // 'player' | 'polaroid'
@@ -2228,11 +2239,12 @@
       filename: 'stadio-match.png',
       dataUrl: null,
       blob: null,
+      file: null,
       building: false,
       pendingPromise: null
     };
 
-    // Converte in modo affidabile un dataURL PNG in Blob (fallback se canvas.toBlob fallisce)
+    // Converte in modo affidabile un dataURL PNG in Blob (sincrono, mantiene il gesto utente)
     function dataUrlToBlob(dataUrl) {
       const parts = dataUrl.split(',');
       const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
@@ -2242,16 +2254,42 @@
       return new Blob([arr], { type: mime });
     }
 
-    // Esporta il Canvas in Blob PNG garantito
-    async function canvasToPngBlob(canvas, fallbackDataUrl) {
-      const blob = await new Promise(res => {
-        try {
-          if (canvas.toBlob) canvas.toBlob(b => res(b), 'image/png');
-          else res(null);
-        } catch (e) { res(null); }
-      });
-      if (blob) return blob;
-      return fallbackDataUrl ? dataUrlToBlob(fallbackDataUrl) : null;
+    // Prepara sincronicamente File/Blob PNG così navigator.share() non perde il gesto utente su iOS/Android
+    function prepareShareAssetSync(dataUrl) {
+      try {
+        shareState.dataUrl = dataUrl;
+        shareState.blob = dataUrlToBlob(dataUrl);
+        shareState.file = new File([shareState.blob], shareState.filename, { type: 'image/png', lastModified: Date.now() });
+      } catch (e) {
+        shareState.blob = null;
+        shareState.file = null;
+      }
+    }
+
+    // Verifica se il browser attuale può allegare file PNG al menu nativo (iOS Safari / Chrome Android)
+    function canNativeShareFile(file) {
+      if (!file || typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+      try {
+        if (typeof navigator.canShare === 'function') {
+          return navigator.canShare({ files: [file] });
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    }
+
+    // Copia la vera immagine PNG negli appunti (utile su desktop / iframe per fare subito Ctrl+V in chat)
+    async function copyBlobToClipboard(blob) {
+      if (!blob || typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+        return false;
+      }
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     // Restituisce un link condivisibile solo se l'app è ospitata su http(s)
@@ -2445,6 +2483,7 @@
       const el = document.getElementById('share-modal-content');
       if (!el) return;
       const isBusy = shareState.building || !shareState.dataUrl;
+      const supportsNativeFile = !isBusy && canNativeShareFile(shareState.file);
       el.innerHTML = `
         <div class="flex flex-col items-center gap-2">
           ${shareState.dataUrl
@@ -2454,7 +2493,7 @@
           }
         </div>
 
-        <!-- Pulsante principale Mobile: Web Share API con solo file immagine PNG allegato -->
+        <!-- Pulsante principale: Web Share API sincrona con solo il file immagine PNG allegato -->
         <button type="button" onclick="triggerNativeShare()" ${isBusy ? 'disabled' : ''}
           class="w-full p-4 rounded-2xl bg-stadium-900 hover:bg-stadium-800 disabled:opacity-60 text-ivory-50 text-left shadow-lg transition-all active:scale-[0.98] flex items-center justify-between gap-3">
           <div class="min-w-0">
@@ -2464,34 +2503,53 @@
           <span class="text-xl shrink-0">↗</span>
         </button>
 
-        <!-- Condivisione rapida diretta su WhatsApp / Telegram / Copia / Download -->
+        <!-- Pulsanti WhatsApp & Telegram Image-First (inviano il PNG diretto se supportato, altrimenti copiano il PNG per Incolla) -->
         <div class="space-y-2.5 pt-1">
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-stadium-900/55 text-center">${t('shareDirectLbl')}</div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="shareViaWhatsApp()"
-              class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+            <button type="button" onclick="triggerNativeShare('whatsapp')" ${isBusy ? 'disabled' : ''}
+              class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
               <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current shrink-0"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.97.57 3.81 1.56 5.36L2 22l4.8-1.52A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.77 14.12c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.5.22.57.34.07.13.07.72-.17 1.4z"/></svg>
               <span>WhatsApp</span>
             </button>
-            <button type="button" onclick="shareViaTelegram()"
-              class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#229ED9] hover:bg-[#1B8CC2] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+            <button type="button" onclick="triggerNativeShare('telegram')" ${isBusy ? 'disabled' : ''}
+              class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#229ED9] hover:bg-[#1B8CC2] disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-95">
               <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current shrink-0"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
               <span>Telegram</span>
             </button>
+          </div>
+
+          ${!isBusy && !supportsNativeFile
+            ? `<p class="text-[11px] text-stadium-900/65 bg-ivory-100 border border-ivory-200 rounded-xl px-3 py-2 text-center leading-snug">${t('shareIframeNote')}</p>`
+            : ''
+          }
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <button type="button" onclick="copyShareImage()" ${isBusy ? 'disabled' : ''}
+              class="flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 disabled:opacity-50 text-stadium-900 border border-ivory-200 font-bold text-[11px] sm:text-xs transition-all active:scale-95">
+              <span>🖼️</span><span>${t('shareCopyImgBtn')}</span>
+            </button>
             <button type="button" onclick="copyShareText()"
-              class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-ivory-100 hover:bg-ivory-200 text-stadium-900 border border-ivory-200 font-bold text-xs sm:text-sm transition-all active:scale-95">
+              class="flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-stadium-900 border border-ivory-200 font-bold text-[11px] sm:text-xs transition-all active:scale-95">
               <span>📋</span><span>${t('shareCopyBtn')}</span>
             </button>
-            <button type="button" onclick="downloadShareImage()"
-              class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gold-200/80 hover:bg-gold-200 text-stadium-900 border border-gold-500/30 font-bold text-xs sm:text-sm transition-all active:scale-95">
+            <button type="button" onclick="downloadShareImage()" ${isBusy ? 'disabled' : ''}
+              class="flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-gold-200/80 hover:bg-gold-200 disabled:opacity-50 text-stadium-900 border border-gold-500/30 font-bold text-[11px] sm:text-xs transition-all active:scale-95">
               <span>⬇️</span><span>${t('shareDlBtn')}</span>
             </button>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 pt-1 text-[11px] font-semibold text-stadium-900/55">
+            <span>${t('shareTextOnlyLbl')}</span>
+            <button type="button" onclick="shareViaWhatsAppText()" class="text-[#128C7E] hover:underline font-bold">WhatsApp</button>
+            <span>•</span>
+            <button type="button" onclick="shareViaTelegramText()" class="text-[#1B8CC2] hover:underline font-bold">Telegram</button>
           </div>
         </div>
       `;
     }
 
-    async function openSharePolaroidModal() {
+    function openSharePolaroidModal() {
       const c = document.getElementById('polaroid-canvas');
       if (!c) return;
       const pol = state.polaroid;
@@ -2511,16 +2569,10 @@
         ? `⚽ *Stadio Match — Polaroid*\n${verdictLine} (${pol.matchPct}% match!)\n«${p.nickname}» • ${p.nation}\n${p.quote}${pageUrl ? `\n\nScopri che calciatore sei 👉 ${pageUrl}` : ''}`
         : `⚽ *Stadio Match — Polaroid*\n${verdictLine} (${pol.matchPct}% match!)\n"${p.nickname}" • ${p.nation}\n${p.quote}${pageUrl ? `\n\nFind your footballer match 👉 ${pageUrl}` : ''}`;
 
-      shareState.building = true;
-      shareState.dataUrl = c.toDataURL('image/png');
-      shareState.pendingPromise = canvasToPngBlob(c, shareState.dataUrl).then(b => {
-        shareState.blob = b;
-        shareState.building = false;
-      });
+      shareState.building = false;
+      prepareShareAssetSync(c.toDataURL('image/png'));
 
       openShareModalUI(t('shareModalPol'));
-      renderShareModalBody();
-      await shareState.pendingPromise;
       renderShareModalBody();
     }
 
@@ -2535,6 +2587,7 @@
       shareState.url = pageUrl;
       shareState.dataUrl = null;
       shareState.blob = null;
+      shareState.file = null;
       shareState.building = true;
       shareState.text = state.lang === 'it'
         ? `⚽ *${p.name}* («${p.nickname}»)\n${p.nation} • ${p.role} (${p.years})\n\n💬 ${p.quote}\n🔥 *Extra-campo:* ${p.offPitch}\n🎬 *Momento iconico:* ${p.playTitle}\n▶️ ${p.youtubeUrl}${pageUrl ? `\n\n📖 Apri la scheda su Stadio Match: ${pageUrl}` : ''}`
@@ -2543,12 +2596,11 @@
       openShareModalUI(t('shareModalPlayer'));
       renderShareModalBody();
 
-      // Genera la scheda PNG ad alta definizione e aggiorna l'anteprima
+      // Genera la scheda PNG HD e prepara File/Blob sincronicamente per il successivo tap
       shareState.pendingPromise = (async () => {
         try {
           const cardCanvas = await buildPlayerShareCanvas(p);
-          shareState.dataUrl = cardCanvas.toDataURL('image/png');
-          shareState.blob = await canvasToPngBlob(cardCanvas, shareState.dataUrl);
+          prepareShareAssetSync(cardCanvas.toDataURL('image/png'));
         } catch (e) {
           console.error('Errore generazione scheda PNG:', e);
         } finally {
@@ -2558,52 +2610,64 @@
       })();
     }
 
-    async function triggerNativeShare() {
-      if (shareState.pendingPromise) {
-        try { await shareState.pendingPromise; } catch (e) {}
+    // Fallback pulito quando il browser/iframe blocca Web Share API con file PNG
+    async function handleNonNativeImageShare(preferredApp = null) {
+      const copied = await copyBlobToClipboard(shareState.blob);
+      if (copied) {
+        if (preferredApp === 'whatsapp') {
+          showToast(t('shareClipboardOpen'));
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareState.text)}`, '_blank', 'noopener,noreferrer');
+        } else if (preferredApp === 'telegram') {
+          showToast(t('shareClipboardOpen'));
+          window.open('https://web.telegram.org/', '_blank', 'noopener,noreferrer');
+        } else {
+          showToast(t('shareImgCopied'));
+        }
+        return;
       }
-      const blob = shareState.blob || (shareState.dataUrl ? dataUrlToBlob(shareState.dataUrl) : null);
-      if (!blob) {
+      // Ultima spiaggia se sia Web Share API (file) sia Clipboard Image sono bloccati dall'ambiente
+      downloadShareImage(true);
+    }
+
+    // Condivide SINCRONAMENTE (senza await prima di navigator.share!) per preservare il gesto utente su iOS/Android
+    function triggerNativeShare(preferredApp = null) {
+      const file = shareState.file;
+      if (!file) {
         showToast(t('shareBuilding'));
         return;
       }
 
-      const file = new File([blob], shareState.filename, { type: 'image/png', lastModified: Date.now() });
-
-      // Condivide ESCLUSIVAMENTE il file immagine PNG (senza url/testo lungo che su iOS/Android fanno inviare solo il link)
-      if (navigator.share) {
-        let canShareFiles = false;
+      if (canNativeShareFile(file)) {
         try {
-          canShareFiles = typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : false;
-        } catch (e) { canShareFiles = false; }
-
-        if (canShareFiles) {
-          try {
-            await navigator.share({ files: [file] });
-            return;
-          } catch (e) {
-            if (e && e.name === 'AbortError') return;
-            // Secondo tentativo con titolo breve per alcuni Android/WebView
-            try {
-              await navigator.share({ title: shareState.title, files: [file] });
-              return;
-            } catch (e2) {
-              if (e2 && e2.name === 'AbortError') return;
-            }
-          }
+          navigator.share({ files: [file] }).catch(err => {
+            if (err && err.name === 'AbortError') return;
+            handleNonNativeImageShare(preferredApp);
+          });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
         }
       }
 
-      // Se il browser o la WebView non supportano l'invio di file immagine, scarica il PNG invece di inviare un link
-      downloadShareImage(true);
+      handleNonNativeImageShare(preferredApp);
     }
 
-    function shareViaWhatsApp() {
+    async function copyShareImage() {
+      if (!shareState.blob) {
+        showToast(t('shareBuilding'));
+        return;
+      }
+      const ok = await copyBlobToClipboard(shareState.blob);
+      if (ok) showToast(t('shareImgCopied'));
+      else downloadShareImage(true);
+    }
+
+    function shareViaWhatsAppText() {
       const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareState.text)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
-    function shareViaTelegram() {
+    function shareViaTelegramText() {
       const tgUrl = shareState.url
         ? `https://t.me/share/url?url=${encodeURIComponent(shareState.url)}&text=${encodeURIComponent(shareState.text)}`
         : `https://t.me/share/url?url=${encodeURIComponent('https://stadio-match.app')}&text=${encodeURIComponent(shareState.text)}`;
